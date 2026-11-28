@@ -33,7 +33,7 @@ export default function Hero() {
             className="group inline-flex items-center gap-2.5 rounded-full bg-white/80 py-1 pl-1 pr-3.5 text-sm ring-1 ring-purple-200 shadow-sm backdrop-blur hover:ring-purple-400 transition"
           >
             <span className="whitespace-nowrap rounded-full bg-purple-700 px-2.5 py-0.5 text-xs font-semibold text-white">
-              Coming soon
+              New
             </span>
             <span className="whitespace-nowrap font-medium text-gray-700">
               Shelfbell<span className="hidden sm:inline">, an expiry date reminder</span>
@@ -52,7 +52,7 @@ export default function Hero() {
 
           <p className="mt-5 text-lg leading-relaxed text-gray-600 sm:text-xl max-w-xl mx-auto lg:mx-0">
             Holiday calendars for nine countries across Asia and Australia, loan calculators for
-            Malaysia, and everyday tools, built around local holidays, languages and traditions.
+            Malaysia, everyday tools and casual games, built around local holidays, languages and traditions.
           </p>
 
           <div className="mt-9 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">

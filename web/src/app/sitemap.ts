@@ -3,6 +3,7 @@ import { allApps } from '@/data/apps';
 import { countries, HOLIDAY_YEARS, holidayPath, viewsFor } from '@/data/holidays';
 import { SITE } from '@/lib/seo';
 import { systemPath } from '@/components/CalendarSystemPage';
+import { localizedHolidayPaths, localizedHolidays } from '@/data/localized-holidays';
 
 export const dynamic = 'force-static';
 
@@ -22,5 +23,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...HOLIDAY_YEARS.flatMap((year) =>
       (['lunar', 'hijri'] as const).map((s) => ({ url: `${SITE}${systemPath(s, year)}` })),
     ),
+    ...localizedHolidays.map((page) => ({ url: `${SITE}${localizedHolidayPaths(page).localized}` })),
   ];
 }

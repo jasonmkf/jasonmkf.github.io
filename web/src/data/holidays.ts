@@ -68,6 +68,7 @@ export interface Country {
 export const HOLIDAY_YEARS = [2026, 2027, 2028];
 // The year most people are planning for, which the app pages and the hub lead with.
 export const FEATURED_YEAR = 2027;
+export const PLANNING_YEARS_LABEL = HOLIDAY_YEARS.filter((year) => year >= FEATURED_YEAR).join(' & ');
 // From this year on, most countries have not announced their holidays yet, so the dates are
 // the app's expected ones.
 export const PROVISIONAL_FROM = 2028;
@@ -358,6 +359,10 @@ export const countryForApp = (appId: string) => countries.find((c) => c.appId ==
 
 export function yearData(country: Country, year: number): YearData {
   return data[country.code].years[String(year)];
+}
+
+export function easterHolidays(country: Country, year: number) {
+  return yearData(country, year).publicHolidays.filter((holiday) => /^(Good Friday|Easter)\b/i.test(holiday.name));
 }
 
 // School breaks that start in the year. A break that started the year before is left to

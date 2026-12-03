@@ -310,6 +310,7 @@ export function MonthGrid({
   holidays,
   observances,
   schoolDays,
+  locale,
 }: {
   year: number;
   month: number; // 1-12
@@ -317,11 +318,15 @@ export function MonthGrid({
   holidays: PublicHoliday[];
   observances: Observance[];
   schoolDays: Set<string>;
+  locale?: string;
 }) {
   const first = `${year}-${String(month).padStart(2, '0')}-01`;
-  const name = toDate(first).toLocaleDateString('en-GB', { timeZone: 'UTC', month: 'long' });
+  const heading = toDate(first).toLocaleDateString(locale ?? 'en-GB', { timeZone: 'UTC', month: 'long', year: 'numeric' });
   const offset = (toDate(first).getUTCDay() + (country.weekStartsMonday ? 6 : 0)) % 7;
-  const weekdays = country.weekStartsMonday ? [...WEEKDAYS_SUN.slice(1), 'Sun'] : WEEKDAYS_SUN;
+  const sundayFirst = locale
+    ? WEEKDAYS_SUN.map((_, i) => toDate(`2027-01-0${3 + i}`).toLocaleDateString(locale, { timeZone: 'UTC', weekday: 'short' }))
+    : WEEKDAYS_SUN;
+  const weekdays = country.weekStartsMonday ? [...sundayFirst.slice(1), sundayFirst[0]] : sundayFirst;
 
   const cells: (string | null)[] = Array(offset).fill(null);
   for (let d = first; d.slice(5, 7) === first.slice(5, 7); d = addDays(d, 1)) cells.push(d);
@@ -335,7 +340,7 @@ export function MonthGrid({
   return (
     <section className="rounded-2xl bg-white ring-1 ring-gray-200 p-4" aria-labelledby={`m${month}`}>
       <h2 id={`m${month}`} className="text-lg font-bold text-gray-900">
-        {name} {year}
+        {heading}
       </h2>
       <table className="mt-3 w-full table-fixed text-center text-sm">
         <thead>

@@ -21,12 +21,14 @@ export function pageMetadata({
   path,
   image = '/og/site.jpg',
   absoluteTitle = false,
+  locale = 'en_US',
 }: {
   title: string;
   description: string;
   path: string;
   image?: string;
   absoluteTitle?: boolean;
+  locale?: string;
 }): Metadata {
   return {
     title: absoluteTitle ? { absolute: title } : title,
@@ -35,7 +37,7 @@ export function pageMetadata({
     openGraph: {
       type: 'website',
       siteName: 'KF Production',
-      locale: 'en_US',
+      locale,
       title,
       description,
       url: path,

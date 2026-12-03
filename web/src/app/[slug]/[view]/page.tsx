@@ -25,6 +25,7 @@ import {
   countries,
   countryForApp,
   daysBetween,
+  easterHolidays,
   hasSchoolIn,
   HOLIDAY_YEARS,
   holidayPath,
@@ -39,6 +40,7 @@ import {
   type SchoolPeriod,
 } from '@/data/holidays';
 import { pageMetadata } from '@/lib/seo';
+import { localizedHolidayPaths, localizedHolidays } from '@/data/localized-holidays';
 
 type Props = { params: Promise<{ slug: string; view: string }> };
 
@@ -98,8 +100,8 @@ function describe(c: Country, view: View, year: number) {
   }
   const school = hasSchoolIn(c, year) ? ' and school holidays' : '';
   return (
-    `${c.name} calendar ${year} with every public holiday${school} marked month by month, ` +
-    `and the festivals. Free calendar app for Android and iPhone.`
+    `View the ${year} ${c.name} calendar month by month with public holidays${school} and festivals. ` +
+    `Get the free ${c.name} calendar on Android or iPhone.`
   );
 }
 
@@ -151,13 +153,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { country: c, view, year } = resolve(slug, segment)!;
   const app = findApp(c.appId)!;
   const base = view === 'calendar' ? `${c.name} calendar ${year}` : `${c.name} ${view} holidays ${year}`;
+  const path = holidayPath(c, view, year);
+  const locale = localizedHolidays.find((page) => page.country.code === c.code && page.view === view && page.year === year);
   return {
     ...pageMetadata({
       title: title(c, view, year),
-      description: describe(c, view, year),
-      path: holidayPath(c, view, year),
+      description: describe(c, view, year) + (year >= PROVISIONAL_FROM ? ' Some dates are provisional.' : ''),
+      path,
       image: `/og/${app.id}.jpg`,
       absoluteTitle: true,
+    }),
+    ...(locale && {
+      alternates: { canonical: path, languages: { en: path, [locale.copy.language]: localizedHolidayPaths(locale).localized } },
     }),
     keywords: [...new Set([
       base,
@@ -187,6 +194,8 @@ function PublicView({ c, year }: { c: Country; year: number }) {
   const national = publicHolidays.filter(isNational).length;
   const regions = regionsOf(c, year);
   const weekends = longWeekends(c, year);
+  const tet = c.code === 'vn' ? publicHolidays.find((holiday) => holiday.name.startsWith('Lunar New Year')) : undefined;
+  const easter = easterHolidays(c, year);
   return (
     <>
       <p className="text-lg text-gray-700 leading-relaxed">
@@ -195,6 +204,19 @@ function PublicView({ c, year }: { c: Country; year: number }) {
           `, and ${publicHolidays.length - national} more observed only in some ${c.regionNounPlural}`}
         . Replacement days for holidays that fall on a weekend are listed as their own rows.
       </p>
+      {tet && (
+        <Section title={`Tết ${year} in Vietnam (Lịch nghỉ Tết)`}>
+          <p className="text-gray-600">
+            Lunar New Year’s Day falls on {longDate(tet.date)}. The holiday table below lists the Tết
+            break dates in the calendar. Check the government announcement for the official days off.
+          </p>
+        </Section>
+      )}
+      {easter.length > 0 && (
+        <Section id="easter-holidays" title={`${c.name} Easter holidays ${year}`}>
+          <PublicHolidayTable holidays={easter} country={c} />
+        </Section>
+      )}
       <Section title={`List of ${c.name} public holidays in ${year}`}>
         <PublicHolidayTable holidays={publicHolidays} country={c} />
       </Section>
@@ -234,10 +256,18 @@ function regionHeading(c: Country, regions: string[] | undefined, all: string[])
 function SchoolView({ c, year }: { c: Country; year: number }) {
   const isRegional = regional(c, year);
   const carried = carriedOverBreak(c, year);
-  const periods = yearData(c, year).school.filter(
+  const school = yearData(c, year).school;
+  const periods = school.filter(
     (p) => p.start.startsWith(String(year)) && (p.kind === 'break' || c.code === 'au'),
   );
   const breaks = schoolBreaks(c, year);
+  const firstSemester = c.code === 'kr'
+    ? school.find((period) => period.kind === 'term' && period.key === 'semester_1' && period.start.startsWith(String(year)))
+    : undefined;
+  const springBreak = breaks.find((period) =>
+    (c.code === 'hk' && period.key === 'easter_break') ||
+    (c.code === 'sg' && period.start.startsWith(`${year}-03-`)),
+  );
 
   const groups = new Map<string, SchoolPeriod[]>();
   for (const p of periods) {
@@ -264,6 +294,21 @@ function SchoolView({ c, year }: { c: Country; year: number }) {
         )}
       </p>
       {c.schoolNote && <p className="mt-3 text-gray-600">{c.schoolNote}</p>}
+      {firstSemester && (
+        <Section title={`When does school start in South Korea in ${year}?`}>
+          <p className="text-gray-600">
+            The school year usually starts in early March. In this calendar, the first semester
+            starts on {longDate(firstSemester.start)}. Check the start date with your school.
+          </p>
+        </Section>
+      )}
+      {springBreak && (
+        <Section title={`${c.name} ${c.code === 'sg' ? 'March school holidays' : 'Easter school holidays'} ${year}`}>
+          <p className="text-gray-600">
+            The calendar lists the break from {longDate(springBreak.start)} to {longDate(springBreak.end)}.
+          </p>
+        </Section>
+      )}
       {isRegional ? (
         ordered.map(([k, ps]) => (
           <Section key={k} title={regionHeading(c, JSON.parse(k) ?? undefined, all)}>
@@ -349,6 +394,7 @@ export default async function HolidayPage({ params }: Props) {
   const { country: c, view, year } = resolved;
   const app = findApp(c.appId)!;
   const path = holidayPath(c, view, year);
+  const locale = localizedHolidays.find((page) => page.country.code === c.code && page.view === view && page.year === year);
   const h1 =
     view === 'calendar'
       ? `${c.name} Calendar ${year}`
@@ -373,6 +419,16 @@ export default async function HolidayPage({ params }: Props) {
         />
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          {locale && (
+            <Link
+              href={localizedHolidayPaths(locale).localized}
+              hrefLang={locale.copy.language}
+              lang={locale.copy.language}
+              className="mb-5 inline-block font-semibold text-purple-800 underline underline-offset-4"
+            >
+              {locale.copy.languageLabel}
+            </Link>
+          )}
           <HolidayNav country={c} current={path} />
           {year >= PROVISIONAL_FROM && (
             <p className="mt-8 rounded-2xl bg-amber-50 ring-1 ring-amber-200 px-5 py-4 text-amber-900">

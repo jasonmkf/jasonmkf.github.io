@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import CalendarLanguages from '@/components/CalendarLanguages';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Navbar from '@/components/Navbar';
@@ -416,19 +417,10 @@ export default async function HolidayPage({ params }: Props) {
           terms={terms(c, view, year)}
           stats={heroStats(c, view, year)}
           promo={<AppPromo country={c} />}
+          languages={locale && <CalendarLanguages page={locale} current="english" />}
         />
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-          {locale && (
-            <Link
-              href={localizedHolidayPaths(locale).localized}
-              hrefLang={locale.copy.language}
-              lang={locale.copy.language}
-              className="mb-5 inline-block font-semibold text-purple-800 underline underline-offset-4"
-            >
-              {locale.copy.languageLabel}
-            </Link>
-          )}
           <HolidayNav country={c} current={path} />
           {year >= PROVISIONAL_FROM && (
             <p className="mt-8 rounded-2xl bg-amber-50 ring-1 ring-amber-200 px-5 py-4 text-amber-900">

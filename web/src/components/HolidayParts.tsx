@@ -23,6 +23,7 @@ import {
   type SchoolPeriod,
   type Term,
 } from '@/data/holidays';
+import { localizedHolidayPaths, localizedHolidays } from '@/data/localized-holidays';
 
 export type View = HolidayView;
 
@@ -63,12 +64,14 @@ export function HolidayHero({
   terms,
   stats,
   promo,
+  languages,
 }: {
   crumbs: { name: string; path: string }[];
   h1: string;
   terms: Term[];
   stats: HeroStat[];
   promo: React.ReactNode;
+  languages?: React.ReactNode;
 }) {
   // The last word of every title is the year, which gets the accent.
   const split = h1.lastIndexOf(' ');
@@ -82,7 +85,10 @@ export function HolidayHero({
         className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
       />
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <Breadcrumbs items={crumbs} />
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+          <Breadcrumbs items={crumbs} />
+          {languages}
+        </div>
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] items-center gap-10 lg:gap-14">
           <div className="text-center sm:text-left">
             <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-balance text-white sm:text-5xl lg:text-6xl">
@@ -113,26 +119,38 @@ export function HolidayHero({
 }
 
 // Every holiday page of one country, by year: the links that tie them together.
-export function HolidayNav({ country, current }: { country: Country; current?: string }) {
+export function HolidayNav({ country, current, localized = false }: { country: Country; current?: string; localized?: boolean }) {
+  const groups = YEARS_BY_RELEVANCE.map((year) => ({
+    year,
+    links: localized
+      ? localizedHolidays.filter((page) => page.country === country && page.year === year).map((page) => ({
+          path: localizedHolidayPaths(page).localized,
+          label: `${page.copy.navigation[page.view]} ${year}`,
+        }))
+      : viewsFor(country, year).map((view) => ({
+          path: holidayPath(country, view, year),
+          label: viewLabel(country, view, year),
+        })),
+  })).filter(({ links }) => links.length > 0);
+
   return (
     <div className="space-y-3">
-      {YEARS_BY_RELEVANCE.map((year) => (
+      {groups.map(({ year, links }) => (
         <ul key={year} className="flex flex-wrap gap-2">
-          {viewsFor(country, year).map((view) => {
-            const path = holidayPath(country, view, year);
+          {links.map(({ path, label }) => {
             const active = path === current;
             return (
-              <li key={view}>
+              <li key={path}>
                 <Link
                   href={path}
                   aria-current={active ? 'page' : undefined}
-                  className={`inline-flex rounded-full px-4 py-1.5 text-sm font-medium ring-1 transition-colors ${
+                  className={`inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-medium ring-1 transition-colors ${
                     active
                       ? 'bg-purple-700 text-white ring-purple-700'
                       : 'bg-white text-purple-800 ring-purple-200 hover:bg-purple-50'
                   }`}
                 >
-                  {viewLabel(country, view, year)}
+                  {label}
                 </Link>
               </li>
             );

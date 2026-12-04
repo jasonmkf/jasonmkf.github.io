@@ -60,24 +60,24 @@ export default function HolidaysPage() {
                       <h3 className="text-sm font-semibold text-gray-900">{year}</h3>
                       <ul className="mt-1.5 space-y-1.5">
                         {viewsFor(c, year).map((view) => (
-                          <li key={view}>
-                            <Link href={holidayPath(c, view, year)} className="text-purple-800 font-medium hover:underline">
+                          <li key={view} className="flex flex-wrap items-center gap-x-3">
+                            <Link href={holidayPath(c, view, year)} className="inline-flex min-h-10 items-center text-purple-800 font-medium hover:underline">
                               {viewLabel(c, view, year)}
                             </Link>
+                            {view === 'calendar' && localized && (
+                              <Link
+                                href={localizedHolidayPaths(localized).localized}
+                                hrefLang={localized.copy.language}
+                                lang={localized.copy.language}
+                                aria-label={`${localized.copy.languageLabel} · ${localizedHolidayTitle(localized)}`}
+                                className="inline-flex min-h-11 items-center rounded-full border border-purple-200 bg-purple-50 px-3 text-sm font-semibold text-purple-900 hover:bg-purple-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700"
+                              >
+                                {localized.copy.languageLabel}
+                              </Link>
+                            )}
                           </li>
                         ))}
                       </ul>
-                      {localized && (
-                        <Link
-                          href={localizedHolidayPaths(localized).localized}
-                          hrefLang={localized.copy.language}
-                          lang={localized.copy.language}
-                          aria-label={`${localized.copy.languageLabel} · ${localizedHolidayTitle(localized)}`}
-                          className="mt-2 inline-block text-sm text-purple-800 underline underline-offset-4"
-                        >
-                          {localized.copy.languageLabel}
-                        </Link>
-                      )}
                     </div>
                   );
                 })}

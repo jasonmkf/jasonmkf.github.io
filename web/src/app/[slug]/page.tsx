@@ -13,6 +13,7 @@ import screenshots from '@/data/screenshots.json';
 import { HolidayNav } from '@/components/HolidayParts';
 import { allApps, findApp } from '@/data/apps';
 import { countries, countryForApp, FEATURED_YEAR, findCountry, holidayPath, YEARS_BY_RELEVANCE } from '@/data/holidays';
+import { localizedHolidayPaths, localizedHolidayTitle, localizedHolidays } from '@/data/localized-holidays';
 import { systemLabel, systemPath } from '@/components/CalendarSystemPage';
 import { appJsonLd, JsonLd, pageMetadata } from '@/lib/seo';
 
@@ -47,6 +48,7 @@ export default async function AppPage({ params }: Props) {
   const country =
     countryForApp(app.id) ??
     (app.category === 'Calendar' && app.countries.length === 1 ? findCountry(app.countries[0]) : undefined);
+  const localCalendars = localizedHolidays.filter((page) => page.country === country && page.view === 'calendar');
 
   // The Hijri pages are Malaysia's, so the Malaysian calendars link to them.
   const showHijri = app.countries.length === 1 && app.countries[0] === 'my' && app.category === 'Calendar';
@@ -101,6 +103,23 @@ export default async function AppPage({ params }: Props) {
                 </div>
               </div>
               <p className="mt-5 max-w-xl text-lg text-purple-100 leading-relaxed mx-auto sm:mx-0">{app.intro}</p>
+              {localCalendars.length > 0 && (
+                <nav aria-label="Calendars in the local language" className="mt-5 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                  <span className="mr-1 text-sm font-medium text-purple-100">Web calendars</span>
+                  {localCalendars.map((page) => (
+                    <Link
+                      key={page.year}
+                      href={localizedHolidayPaths(page).localized}
+                      hrefLang={page.copy.language}
+                      lang={page.copy.language}
+                      title={localizedHolidayTitle(page)}
+                      className="inline-flex min-h-11 items-center rounded-full border border-white/30 bg-white/10 px-4 text-sm font-semibold text-white hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    >
+                      {page.copy.languageLabel} · {page.year}
+                    </Link>
+                  ))}
+                </nav>
+              )}
               {stats.length > 0 && (
                 <dl className="mt-6 flex justify-center sm:justify-start gap-8">
                   {stats.map((s) => (

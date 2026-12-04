@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { MonthGrid } from '@/components/HolidayParts';
+import CalendarLanguages from '@/components/CalendarLanguages';
+import { HolidayNav, MonthGrid } from '@/components/HolidayParts';
 import { findApp } from '@/data/apps';
 import { PROVISIONAL_FROM, longWeekends, toDate, yearData, type PublicHoliday, type SchoolPeriod } from '@/data/holidays';
 import { localizedHolidayPaths, localizedHolidayTitle, localizedHolidays, type LocalizedHoliday } from '@/data/localized-holidays';
@@ -133,23 +134,22 @@ function LongWeekendDates({ page, formatter }: { page: LocalizedHoliday; formatt
 export default async function LocalizedHolidayPage({ params }: Props) {
   const page = await findPage(params);
   const { country, year, view, copy } = page;
-  const { english } = localizedHolidayPaths(page);
+  const { localized } = localizedHolidayPaths(page);
   const app = findApp(country.appId)!;
   const holidays = yearData(country, year).publicHolidays.map((holiday) => ({ ...holiday, name: holidayName(page, holiday) }));
-  const related = localizedHolidays.filter((other) => other.country === country && other !== page);
 
   return (
     <div lang={copy.language} className="min-h-screen text-gray-900">
       <header className="bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
           <Link href="/" lang="en" className="font-bold text-purple-900">KF Production</Link>
-          <Link href={english} hrefLang="en" lang="en" className="font-medium text-purple-800 underline underline-offset-4">English</Link>
         </div>
       </header>
       <main>
         <div className="bg-gradient-to-br from-purple-950 via-purple-900 to-indigo-900 text-white">
           <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-            <h1 className="max-w-4xl text-3xl font-extrabold leading-tight sm:text-5xl">{localizedHolidayTitle(page)}</h1>
+            <CalendarLanguages page={page} current="localized" />
+            <h1 className="mt-6 max-w-4xl text-3xl font-extrabold leading-tight sm:text-5xl">{localizedHolidayTitle(page)}</h1>
             <p className="mt-5 text-lg font-semibold">{copy.download}</p>
             <div className="mt-3 flex flex-wrap gap-3">
               {app.url && <a href={app.url} className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-purple-950">Google Play</a>}
@@ -159,6 +159,9 @@ export default async function LocalizedHolidayPage({ params }: Props) {
           </div>
         </div>
         <div className="mx-auto max-w-6xl px-4 py-9 sm:px-6">
+          <div className="mb-8">
+            <HolidayNav country={country} current={localized} localized />
+          </div>
           {year >= PROVISIONAL_FROM && <p className="mb-6 rounded-xl bg-amber-50 p-4 text-amber-950 ring-1 ring-amber-200">{copy.provisional}</p>}
           {view === 'calendar' ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -175,15 +178,6 @@ export default async function LocalizedHolidayPage({ params }: Props) {
           {country.code === 'hk' && view === 'public' && (
             <p className="mt-5"><a className="text-purple-800 underline" href="https://www.1823.gov.hk/tc/hong-kong-public-holidays-ical">香港政府1823：公眾假期公布資訊</a></p>
           )}
-          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3 border-t border-purple-100 pt-5">
-            {related.map((other) => (
-              <li key={localizedHolidayPaths(other).localized}>
-                <Link className="text-purple-800 underline underline-offset-4" href={localizedHolidayPaths(other).localized}>
-                  {localizedHolidayTitle(other)}
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
       </main>
     </div>

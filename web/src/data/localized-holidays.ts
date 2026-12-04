@@ -5,6 +5,8 @@ type LocaleCopy = {
   language: string;
   openGraph: string;
   languageLabel: string;
+  languageControl: string;
+  navigation: Record<HolidayView, string>;
   calendar: string;
   public: string;
   school: string;
@@ -22,6 +24,7 @@ type LocaleCopy = {
 const locales: Partial<Record<string, LocaleCopy>> = {
   my: {
     slug: 'ms', language: 'ms-MY', openGraph: 'ms_MY', languageLabel: 'Bahasa Melayu',
+    languageControl: 'Bahasa kalendar', navigation: { calendar: 'Kalendar', public: 'Cuti umum', school: 'Cuti sekolah' },
     calendar: 'Kalendar Malaysia {year} dengan Cuti Umum',
     public: 'Cuti Umum Malaysia {year} Mengikut Negeri',
     school: 'Cuti Sekolah Malaysia {year} dan Kalendar Akademik',
@@ -35,6 +38,7 @@ const locales: Partial<Record<string, LocaleCopy>> = {
   },
   sg: {
     slug: 'zh-sg', language: 'zh-Hans-SG', openGraph: 'zh_SG', languageLabel: '简体中文',
+    languageControl: '日历语言', navigation: { calendar: '日历', public: '公共假期', school: '学校假期' },
     calendar: '{year}年新加坡日历与公共假期',
     public: '{year}年新加坡公共假期与长周末',
     school: '{year}年新加坡学校假期（教育部校历）',
@@ -47,6 +51,7 @@ const locales: Partial<Record<string, LocaleCopy>> = {
   },
   id: {
     slug: 'id', language: 'id-ID', openGraph: 'id_ID', languageLabel: 'Bahasa Indonesia',
+    languageControl: 'Bahasa kalender', navigation: { calendar: 'Kalender', public: 'Libur nasional', school: 'Libur sekolah' },
     calendar: 'Kalender Indonesia {year} dan Tanggal Merah',
     public: 'Libur Nasional dan Cuti Bersama Indonesia {year}',
     school: 'Libur Sekolah {year} dan Kalender Pendidikan per Provinsi',
@@ -60,6 +65,7 @@ const locales: Partial<Record<string, LocaleCopy>> = {
   },
   th: {
     slug: 'th', language: 'th-TH', openGraph: 'th_TH', languageLabel: 'ภาษาไทย',
+    languageControl: 'ภาษาปฏิทิน', navigation: { calendar: 'ปฏิทิน', public: 'วันหยุดราชการ', school: 'วันปิดเทอม' },
     calendar: 'ปฏิทินไทย {buddhist} ({year}) พร้อมวันหยุด',
     public: 'วันหยุดราชการไทย {buddhist} ({year}) และวันหยุดชดเชย',
     school: 'วันปิดเทอม {buddhist} ({year})',
@@ -72,6 +78,7 @@ const locales: Partial<Record<string, LocaleCopy>> = {
   },
   vn: {
     slug: 'vi', language: 'vi-VN', openGraph: 'vi_VN', languageLabel: 'Tiếng Việt',
+    languageControl: 'Ngôn ngữ lịch', navigation: { calendar: 'Lịch', public: 'Ngày nghỉ lễ', school: 'Lịch nghỉ học' },
     calendar: 'Lịch Việt Nam {year}: Ngày nghỉ lễ và lịch nghỉ Tết',
     public: 'Lịch nghỉ lễ Việt Nam {year} và lịch nghỉ Tết',
     school: 'Lịch nghỉ học Việt Nam {year}',
@@ -84,6 +91,7 @@ const locales: Partial<Record<string, LocaleCopy>> = {
   },
   hk: {
     slug: 'zh-hk', language: 'zh-Hant-HK', openGraph: 'zh_HK', languageLabel: '繁體中文',
+    languageControl: '月曆語言', navigation: { calendar: '月曆', public: '公眾假期', school: '學校假期' },
     calendar: '{year}年香港月曆與公眾假期',
     public: '{year}年香港公眾假期：農曆新年、復活節及聖誕節',
     school: '{year}年香港學校假期：農曆新年、復活節及暑假',
@@ -97,6 +105,7 @@ const locales: Partial<Record<string, LocaleCopy>> = {
   },
   tw: {
     slug: 'zh-tw', language: 'zh-Hant-TW', openGraph: 'zh_TW', languageLabel: '繁體中文',
+    languageControl: '行事曆語言', navigation: { calendar: '行事曆', public: '國定假日', school: '學校行事曆' },
     calendar: '{year}年台灣行事曆（民國{roc}年）：國定假日與連假',
     public: '民國{roc}年（{year}年）台灣國定假日與連假',
     school: '{year}年台灣學校行事曆：寒假與暑假',
@@ -110,6 +119,7 @@ const locales: Partial<Record<string, LocaleCopy>> = {
   },
   kr: {
     slug: 'ko', language: 'ko', openGraph: 'ko_KR', languageLabel: '한국어',
+    languageControl: '달력 언어', navigation: { calendar: '달력', public: '공휴일', school: '학교 방학' },
     calendar: '{year}년 한국 달력: 공휴일과 대체공휴일',
     public: '{year}년 한국 공휴일과 대체공휴일',
     school: '{year}년 한국 학교 방학 일정: 겨울방학·여름방학·개학일',

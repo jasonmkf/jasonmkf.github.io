@@ -28,6 +28,7 @@ import {
   type Term,
 } from '@/data/holidays';
 import { localizedHolidayPaths, localizedHolidays } from '@/data/localized-holidays';
+import { holidayPageFor, holidayPagePath } from '@/data/holiday-pages';
 
 export type View = HolidayView;
 
@@ -237,11 +238,20 @@ function Where({ h, country }: { h: PublicHoliday; country: Country }) {
   );
 }
 
-function HolidayName({ h, country }: { h: PublicHoliday; country: Country }) {
+// The holiday's name, linked to its own page when it has one and that is not this page.
+function HolidayName({ h, country, current }: { h: PublicHoliday; country: Country; current?: string }) {
   const showCn = (country.code === 'my' || country.code === 'sg') && h.cn;
+  const page = holidayPageFor(country, h);
+  const path = page && holidayPagePath(page);
   return (
     <>
-      <span className="font-medium text-gray-900">{h.name}</span>
+      {path && path !== current ? (
+        <Link href={path} className="font-medium text-purple-800 hover:underline">
+          {h.name}
+        </Link>
+      ) : (
+        <span className="font-medium text-gray-900">{h.name}</span>
+      )}
       {h.local && (
         <span className="block text-sm text-gray-500" lang={localLang(country)}>
           {h.local}
@@ -261,7 +271,15 @@ export const localLang = (c: Country) =>
     c.code
   ] ?? 'en';
 
-export function PublicHolidayTable({ holidays, country }: { holidays: PublicHoliday[]; country: Country }) {
+export function PublicHolidayTable({
+  holidays,
+  country,
+  current,
+}: {
+  holidays: PublicHoliday[];
+  country: Country;
+  current?: string; // the page the table is on, which its names do not link to
+}) {
   return (
     <div className="overflow-x-auto rounded-2xl ring-1 ring-gray-200 bg-white">
       <table className="w-full text-left">
@@ -279,7 +297,7 @@ export function PublicHolidayTable({ holidays, country }: { holidays: PublicHoli
                 <time dateTime={h.date}>{shortDate(h.date)}</time>
               </td>
               <td className="px-4 py-3 align-top">
-                <HolidayName h={h} country={country} />
+                <HolidayName h={h} country={country} current={current} />
               </td>
               <td className="px-4 py-3 align-top text-sm text-gray-600">
                 <Where h={h} country={country} />

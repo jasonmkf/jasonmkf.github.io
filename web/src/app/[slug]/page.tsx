@@ -14,6 +14,7 @@ import { HolidayNav } from '@/components/HolidayParts';
 import { allApps, findApp } from '@/data/apps';
 import { countries, countryForApp, FEATURED_YEAR, findCountry, holidayPath, YEARS_BY_RELEVANCE } from '@/data/holidays';
 import { localizedHolidayPaths, localizedHolidayTitle, localizedHolidays } from '@/data/localized-holidays';
+import { holidayPagePath, holidayPagesOf } from '@/data/holiday-pages';
 import { systemLabel, systemPath } from '@/components/CalendarSystemPage';
 import { appJsonLd, JsonLd, pageMetadata } from '@/lib/seo';
 
@@ -200,6 +201,23 @@ export default async function AppPage({ params }: Props) {
                   <div className="mt-5">
                     <HolidayNav country={country} />
                   </div>
+                  {holidayPagesOf(country).length > 0 && (
+                    <>
+                      <h3 className="mt-8 text-lg font-bold text-gray-900">When is each holiday?</h3>
+                      <ul className="mt-4 flex flex-wrap gap-2">
+                        {holidayPagesOf(country).map((page) => (
+                          <li key={page.slug}>
+                            <Link
+                              href={holidayPagePath(page)}
+                              className="inline-flex rounded-full bg-white px-4 py-1.5 text-sm font-medium text-purple-800 ring-1 ring-purple-200 hover:bg-purple-50"
+                            >
+                              {page.name} {FEATURED_YEAR}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
                 </div>
               )}
 

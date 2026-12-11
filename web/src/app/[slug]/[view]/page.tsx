@@ -20,11 +20,14 @@ import {
   type View,
 } from '@/components/HolidayParts';
 import { SYSTEM_APPS, SystemPage, systemMetadata, systemPath } from '@/components/CalendarSystemPage';
+import { HolidayDetail, holidayMetadata } from '@/components/HolidayDetailPage';
+import { findHolidayPage, holidayPages } from '@/data/holiday-pages';
 import { findApp } from '@/data/apps';
 import {
   addDays,
   carriedOverBreak,
   countries,
+  daysBetween,
   countryForApp,
   easterHolidays,
   hasSchoolIn,
@@ -53,16 +56,20 @@ export function generateStaticParams() {
   const systems = Object.keys(SYSTEM_APPS).flatMap((slug) =>
     HOLIDAY_YEARS.map((year) => ({ slug, view: `${year}` })),
   );
-  return systems.concat(countries.flatMap((c) =>
-    HOLIDAY_YEARS.flatMap((year) => {
-      const views = [`${year}`, `public-holidays-${year}`];
-      if (hasSchoolIn(c, year)) views.push(`school-holidays-${year}`);
-      return views.map((view) => ({ slug: c.appId, view }));
-    }),
-  ));
+  return systems.concat(
+    countries.flatMap((c) =>
+      HOLIDAY_YEARS.flatMap((year) => {
+        const views = [`${year}`, `public-holidays-${year}`];
+        if (hasSchoolIn(c, year)) views.push(`school-holidays-${year}`);
+        return views.map((view) => ({ slug: c.appId, view }));
+      }),
+    ),
+    holidayPages.map((page) => ({ slug: page.country.appId, view: page.slug })),
+  );
 }
 
-// The Chinese lunar and Hijri year pages share this route with the country holiday pages.
+// The Chinese lunar and Hijri year pages, and the page of each holiday (/malaysia-calendar/deepavali/),
+// share this route with the country holiday pages.
 function resolveSystem(slug: string, segment: string) {
   const system = SYSTEM_APPS[slug];
   const year = Number(segment);
@@ -121,6 +128,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, view: segment } = await params;
   const system = resolveSystem(slug, segment);
   if (system) return systemMetadata(system.system, system.year);
+  const holiday = findHolidayPage(slug, segment);
+  if (holiday) return holidayMetadata(holiday);
   const { country: c, view, year } = resolve(slug, segment)!;
   const app = findApp(c.appId)!;
   const base = view === 'calendar' ? `${c.name} calendar ${year}` : `${c.name} ${view} holidays ${year}`;
@@ -238,6 +247,10 @@ function SchoolView({ c, year }: { c: Country; year: number }) {
     (p) => p.start.startsWith(String(year)) && (p.kind === 'break' || c.code === 'au'),
   );
   const breaks = schoolBreaks(c, year);
+  const totalDays = breaks.reduce((n, p) => n + daysBetween(p.start, p.end), 0);
+  const longest = breaks.length > 1
+    ? breaks.reduce((a, b) => (daysBetween(b.start, b.end) > daysBetween(a.start, a.end) ? b : a))
+    : undefined;
   const firstSemester = c.code === 'kr'
     ? school.find((period) => period.kind === 'term' && period.key === 'semester_1' && period.start.startsWith(String(year)))
     : undefined;
@@ -270,6 +283,13 @@ function SchoolView({ c, year }: { c: Country; year: number }) {
           </>
         )}
       </p>
+      {!isRegional && longest && (
+        <p className="mt-3 text-gray-600">
+          In all, the {breaks.length} breaks add up to {totalDays} days off school. The longest
+          is {c.breakName(longest)}: {daysBetween(longest.start, longest.end)} days, from{' '}
+          {longDate(longest.start)} to {longDate(longest.end)}.
+        </p>
+      )}
       {c.schoolNote && <p className="mt-3 text-gray-600">{c.schoolNote}</p>}
       {firstSemester && (
         <Section title={`When does school start in South Korea in ${year}?`}>
@@ -366,6 +386,8 @@ export default async function HolidayPage({ params }: Props) {
   const { slug, view: segment } = await params;
   const system = resolveSystem(slug, segment);
   if (system) return <SystemPage system={system.system} year={system.year} />;
+  const holiday = findHolidayPage(slug, segment);
+  if (holiday) return <HolidayDetail page={holiday} />;
   const resolved = resolve(slug, segment);
   if (!resolved) notFound();
   const { country: c, view, year } = resolved;

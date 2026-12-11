@@ -44,17 +44,19 @@ export default function Hero() {
             </svg>
           </Link>
 
-          <h1 className="mt-7 text-5xl font-extrabold leading-[0.95] tracking-[-0.045em] text-gray-950 sm:text-6xl lg:text-7xl">
+          {/* The slogan is the biggest text, but the heading search engines read is the sentence
+              that says what the apps are. */}
+          <p className="mt-7 text-5xl font-extrabold leading-[0.95] tracking-[-0.045em] text-gray-950 sm:text-6xl lg:text-7xl">
             Simplifying life,
             <span className="block bg-gradient-to-r from-purple-700 via-fuchsia-600 to-indigo-600 bg-clip-text pb-2 text-transparent">
               one app at a time.
             </span>
-          </h1>
+          </p>
 
-          <p className="mt-5 text-lg leading-relaxed text-gray-600 sm:text-xl max-w-xl mx-auto lg:mx-0">
+          <h1 className="mt-5 text-lg font-normal leading-relaxed text-gray-600 sm:text-xl max-w-xl mx-auto lg:mx-0">
             Holiday calendars for nine countries across Asia and Australia, loan calculators for
             Malaysia, everyday tools and casual games, built around local holidays, languages and traditions.
-          </p>
+          </h1>
 
           <div className="mt-9 flex flex-col sm:flex-row flex-wrap gap-3 justify-center lg:justify-start">
             <Link

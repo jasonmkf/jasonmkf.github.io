@@ -5,11 +5,10 @@ export const SITE = 'https://kf-production.com';
 export const PLAY_DEVELOPER = 'https://play.google.com/store/apps/dev?id=8791158212658173660';
 export const APP_STORE_DEVELOPER = 'https://apps.apple.com/us/developer/kek-fu-mun/id6804686923';
 
+// Under about 155 characters, which is what Google shows of it.
 export const SITE_DESCRIPTION =
-  'Free Android and iPhone apps from KF Production: public holiday calendars for Malaysia, ' +
-  'Singapore, Indonesia, Thailand, Vietnam, Hong Kong, Taiwan, South Korea and Australia, ' +
-  'Malaysian loan calculators, and two cat and mouse games: Catnapped, a puzzle game, and ' +
-  'Furtress, a tower defense game.';
+  'Free Android and iPhone apps: holiday calendars for Malaysia, Singapore and seven more ' +
+  'countries, Malaysian loan calculators, and casual games.';
 
 const ORG_ID = `${SITE}/#organization`;
 

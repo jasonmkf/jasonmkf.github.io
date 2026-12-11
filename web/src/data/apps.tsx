@@ -599,7 +599,6 @@ export const allApps: App[] = [
       'One calendar for nine countries — pick yours and get every public holiday, school break, and long weekend worth booking leave for, with the lunar date daily and a Chinese almanac. No sign-up.',
     icon: '/app-icons/lunar-calendar.webp',
     appStoreUrl: LUNAR_APP_STORE,
-    unlisted: true,
     rating: '5.0',
     downloads: '-',
     reviews: '1',

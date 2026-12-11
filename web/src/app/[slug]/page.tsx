@@ -243,7 +243,7 @@ export default async function AppPage({ params }: Props) {
                 </div>
               )}
 
-              {app.unlisted && app.category === 'Calendar' && (
+              {app.category === 'Calendar' && app.countries.length > 1 && (
                 <div className="bg-white rounded-2xl ring-1 ring-gray-200 p-6 sm:p-8">
                   <h2 className="text-2xl font-bold tracking-tight text-gray-900">
                     Public holidays {FEATURED_YEAR} by country

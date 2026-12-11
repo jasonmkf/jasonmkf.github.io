@@ -62,6 +62,8 @@ export interface Country {
   breakName: (p: SchoolPeriod) => string;
   weekendNote?: string;
   schoolNote?: string;
+  fridaySaturday?: string[]; // states whose weekend is Friday and Saturday
+  statePages?: boolean; // a holiday page for each state: what "Selangor public holidays" asks
 }
 
 // Holiday pages exist for these years. Keep a year once it is live: its pages are indexed.
@@ -139,6 +141,8 @@ export const countries: Country[] = [
     weekendNote:
       'Long weekends are worked out for a Saturday and Sunday weekend. Kedah, Kelantan and ' +
       'Terengganu rest on Friday and Saturday, so theirs fall differently.',
+    fridaySaturday: ['Kedah', 'Kelantan', 'Terengganu'],
+    statePages: true,
     schoolNote:
       'The dates are for Kumpulan B, the states with a Saturday and Sunday weekend. Kumpulan A ' +
       '(Kedah, Kelantan and Terengganu) starts and ends each break one day earlier. Extra festive ' +
@@ -351,6 +355,7 @@ export const countries: Country[] = [
     }),
     schoolNote:
       'Government school terms. Catholic and independent schools can differ by a few days.',
+    statePages: true,
   },
 ];
 
@@ -420,18 +425,21 @@ export interface LongWeekend {
   holidays: string[];
 }
 
-// Runs of three or more days off — Saturday, Sunday and nationwide holidays — that include a
-// holiday on a weekday, starting in the year.
-export function longWeekends(country: Country, year: number): LongWeekend[] {
+// Runs of three or more days off — the weekend and nationwide holidays, and a state's own
+// holidays and weekend when `region` is given — that include a holiday on a weekday, starting in
+// the year.
+export function longWeekends(country: Country, year: number, region?: string): LongWeekend[] {
   const holidays = new Map<string, string[]>();
   const all = [
     ...yearData(country, year).publicHolidays,
     ...(HOLIDAY_YEARS.includes(year + 1) ? yearData(country, year + 1).publicHolidays : []),
   ];
-  for (const h of all.filter(isNational)) {
+  const counts = (h: PublicHoliday) => isNational(h) || (region !== undefined && !!h.states?.includes(region));
+  for (const h of all.filter(counts)) {
     holidays.set(h.date, [...(holidays.get(h.date) ?? []), h.name]);
   }
-  const off = (iso: string) => holidays.has(iso) || [0, 6].includes(toDate(iso).getUTCDay());
+  const weekend = region && country.fridaySaturday?.includes(region) ? [5, 6] : [0, 6];
+  const off = (iso: string) => holidays.has(iso) || weekend.includes(toDate(iso).getUTCDay());
 
   const out: LongWeekend[] = [];
   let day = `${year}-01-01`;

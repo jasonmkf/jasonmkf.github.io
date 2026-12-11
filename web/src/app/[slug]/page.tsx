@@ -12,9 +12,10 @@ import ScreenshotGallery from '@/components/ScreenshotGallery';
 import screenshots from '@/data/screenshots.json';
 import { HolidayNav } from '@/components/HolidayParts';
 import { allApps, findApp } from '@/data/apps';
-import { countries, countryForApp, FEATURED_YEAR, findCountry, holidayPath, YEARS_BY_RELEVANCE } from '@/data/holidays';
+import { countries, countryForApp, FEATURED_YEAR, findCountry, holidayPath, regionsOf, YEARS_BY_RELEVANCE } from '@/data/holidays';
 import { localizedHolidayPaths, localizedHolidayTitle, localizedHolidays } from '@/data/localized-holidays';
 import { holidayPagePath, holidayPagesOf } from '@/data/holiday-pages';
+import { hasStatePage, statePath } from '@/data/state-pages';
 import { systemLabel, systemPath } from '@/components/CalendarSystemPage';
 import { appJsonLd, JsonLd, pageMetadata } from '@/lib/seo';
 
@@ -215,6 +216,27 @@ export default async function AppPage({ params }: Props) {
                             </Link>
                           </li>
                         ))}
+                      </ul>
+                    </>
+                  )}
+                  {country.statePages && (
+                    <>
+                      <h3 className="mt-8 text-lg font-bold text-gray-900">
+                        Public holidays {FEATURED_YEAR} by {country.regionNoun}
+                      </h3>
+                      <ul className="mt-4 flex flex-wrap gap-2">
+                        {regionsOf(country, FEATURED_YEAR)
+                          .filter((r) => hasStatePage(country, r, FEATURED_YEAR))
+                          .map((r) => (
+                            <li key={r}>
+                              <Link
+                                href={statePath(country, r, FEATURED_YEAR)}
+                                className="inline-flex rounded-full bg-white px-4 py-1.5 text-sm font-medium text-purple-800 ring-1 ring-purple-200 hover:bg-purple-50"
+                              >
+                                {r}
+                              </Link>
+                            </li>
+                          ))}
                       </ul>
                     </>
                   )}

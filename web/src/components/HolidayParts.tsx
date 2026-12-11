@@ -29,6 +29,7 @@ import {
 } from '@/data/holidays';
 import { localizedHolidayPaths, localizedHolidays } from '@/data/localized-holidays';
 import { holidayPageFor, holidayPagePath } from '@/data/holiday-pages';
+import { hasStatePage, statePath } from '@/data/state-pages';
 
 export type View = HolidayView;
 
@@ -340,10 +341,12 @@ export function HolidaysByRegion({
   holidays,
   regions,
   year,
+  country,
 }: {
   holidays: PublicHoliday[];
   regions: string[];
   year: number;
+  country?: Country; // to link each state to its own page, where it has one
 }) {
   const national = holidays.filter(isNational).length;
   return (
@@ -353,7 +356,13 @@ export function HolidaysByRegion({
         return (
           <div key={region} className="rounded-2xl bg-white ring-1 ring-gray-200 p-5">
             <h3 className="font-bold text-gray-900">
-              {region} public holidays {year}
+              {country && hasStatePage(country, region, year) ? (
+                <Link href={statePath(country, region, year)} className="text-purple-800 hover:underline">
+                  {region} public holidays {year}
+                </Link>
+              ) : (
+                <>{region} public holidays {year}</>
+              )}
             </h3>
             <p className="mt-1 text-sm text-gray-500">
               {national + own.length} public holidays: {national} nationwide and {own.length} for{' '}

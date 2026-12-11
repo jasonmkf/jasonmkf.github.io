@@ -6,6 +6,7 @@ import { lastModified } from '@/lib/last-modified';
 import { systemPath } from '@/components/CalendarSystemPage';
 import { localizedHolidayPaths, localizedHolidays } from '@/data/localized-holidays';
 import { holidayPagePath, holidayPages } from '@/data/holiday-pages';
+import { statePath, statePages } from '@/data/state-pages';
 
 export const dynamic = 'force-static';
 
@@ -45,6 +46,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
         holidayData(page.country),
         'src/data/holiday-pages.ts',
         'src/components/HolidayDetailPage.tsx',
+        ...HOLIDAY_FILES,
+      ]),
+    ),
+    ...statePages.map((p) =>
+      entry(statePath(p.country, p.region, p.year), [
+        holidayData(p.country),
+        'src/data/state-pages.ts',
+        'src/components/StateHolidayPage.tsx',
         ...HOLIDAY_FILES,
       ]),
     ),

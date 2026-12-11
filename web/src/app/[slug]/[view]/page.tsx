@@ -22,6 +22,8 @@ import {
 import { SYSTEM_APPS, SystemPage, systemMetadata, systemPath } from '@/components/CalendarSystemPage';
 import { HolidayDetail, holidayMetadata } from '@/components/HolidayDetailPage';
 import { findHolidayPage, holidayPages } from '@/data/holiday-pages';
+import { StateHolidays, stateMetadata } from '@/components/StateHolidayPage';
+import { findStatePage, stateSlug, statePages } from '@/data/state-pages';
 import { findApp } from '@/data/apps';
 import {
   addDays,
@@ -65,11 +67,13 @@ export function generateStaticParams() {
       }),
     ),
     holidayPages.map((page) => ({ slug: page.country.appId, view: page.slug })),
+    statePages.map((p) => ({ slug: p.country.appId, view: `${stateSlug(p.region)}-public-holidays-${p.year}` })),
   );
 }
 
-// The Chinese lunar and Hijri year pages, and the page of each holiday (/malaysia-calendar/deepavali/),
-// share this route with the country holiday pages.
+// The Chinese lunar and Hijri year pages, the page of each holiday (/malaysia-calendar/deepavali/)
+// and of each state (/malaysia-calendar/selangor-public-holidays-2027/) share this route with the
+// country holiday pages.
 function resolveSystem(slug: string, segment: string) {
   const system = SYSTEM_APPS[slug];
   const year = Number(segment);
@@ -130,6 +134,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (system) return systemMetadata(system.system, system.year);
   const holiday = findHolidayPage(slug, segment);
   if (holiday) return holidayMetadata(holiday);
+  const state = findStatePage(slug, segment);
+  if (state) return stateMetadata(state);
   const { country: c, view, year } = resolve(slug, segment)!;
   const app = findApp(c.appId)!;
   const base = view === 'calendar' ? `${c.name} calendar ${year}` : `${c.name} ${view} holidays ${year}`;
@@ -223,7 +229,7 @@ function PublicView({ c, year }: { c: Country; year: number }) {
           <p className="mb-4 text-gray-600">
             Each {c.regionNoun} has the {national} nationwide holidays, plus its own:
           </p>
-          <HolidaysByRegion holidays={publicHolidays} regions={regions} year={year} />
+          <HolidaysByRegion holidays={publicHolidays} regions={regions} year={year} country={c} />
         </Section>
       )}
     </>
@@ -388,6 +394,8 @@ export default async function HolidayPage({ params }: Props) {
   if (system) return <SystemPage system={system.system} year={system.year} />;
   const holiday = findHolidayPage(slug, segment);
   if (holiday) return <HolidayDetail page={holiday} />;
+  const state = findStatePage(slug, segment);
+  if (state) return <StateHolidays page={state} />;
   const resolved = resolve(slug, segment);
   if (!resolved) notFound();
   const { country: c, view, year } = resolved;

@@ -1,19 +1,27 @@
 import Link from 'next/link';
 import { localizedHolidayPaths, type LocalizedHoliday } from '@/data/localized-holidays';
 
+// English and every translation of one holiday page. `current` is the page shown: one of
+// `pages`, or left out on the English page.
 export default function CalendarLanguages({
-  page,
+  pages,
   current,
 }: {
-  page: LocalizedHoliday;
-  current: 'english' | 'localized';
+  pages: LocalizedHoliday[];
+  current?: LocalizedHoliday;
 }) {
-  const paths = localizedHolidayPaths(page);
+  if (pages.length === 0) return null;
   const options = [
-    { key: 'english', label: 'English', lang: 'en' },
-    { key: 'localized', label: page.copy.languageLabel, lang: page.copy.language },
-  ] as const;
-  const label = current === 'english' ? 'Calendar language' : page.copy.languageControl;
+    { key: 'en', label: 'English', lang: 'en', href: localizedHolidayPaths(pages[0]).english, active: !current },
+    ...pages.map((page) => ({
+      key: page.copy.slug,
+      label: page.copy.languageLabel,
+      lang: page.copy.language,
+      href: localizedHolidayPaths(page).localized,
+      active: page === current,
+    })),
+  ];
+  const label = current ? current.copy.languageControl : 'Calendar language';
 
   return (
     <nav aria-label={label} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-purple-100">
@@ -26,14 +34,14 @@ export default function CalendarLanguages({
         {label}
       </span>
       <ul className="flex flex-wrap gap-1 rounded-xl border border-white/25 bg-black/20 p-1">
-        {options.map(({ key, label, lang }) => (
+        {options.map(({ key, label, lang, href, active }) => (
           <li key={key}>
-            {key === current ? (
+            {active ? (
               <span lang={lang} aria-current="page" className="inline-flex min-h-11 items-center rounded-lg bg-white px-3 font-semibold text-purple-950">
                 {label}
               </span>
             ) : (
-              <Link href={paths[key]} hrefLang={lang} lang={lang} className="inline-flex min-h-11 items-center rounded-lg px-3 font-semibold text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white">
+              <Link href={href} hrefLang={lang} lang={lang} className="inline-flex min-h-11 items-center rounded-lg px-3 font-semibold text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white">
                 {label}
               </Link>
             )}

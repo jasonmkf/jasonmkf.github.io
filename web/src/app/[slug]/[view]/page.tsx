@@ -15,7 +15,8 @@ import {
   OtherCountries,
   PublicHolidayTable,
   SchoolTable,
-  type HeroStat,
+  heroStats,
+  regionalSchool,
   type View,
 } from '@/components/HolidayParts';
 import { SYSTEM_APPS, SystemPage, systemMetadata, systemPath } from '@/components/CalendarSystemPage';
@@ -25,7 +26,6 @@ import {
   carriedOverBreak,
   countries,
   countryForApp,
-  daysBetween,
   easterHolidays,
   hasSchoolIn,
   HOLIDAY_YEARS,
@@ -41,7 +41,7 @@ import {
   type SchoolPeriod,
 } from '@/data/holidays';
 import { pageMetadata } from '@/lib/seo';
-import { localizedHolidayPaths, localizedHolidays } from '@/data/localized-holidays';
+import { localizedHolidayPaths, translationsOf } from '@/data/localized-holidays';
 
 type Props = { params: Promise<{ slug: string; view: string }> };
 
@@ -79,8 +79,7 @@ function resolve(slug: string, segment: string) {
   return { country, year, view };
 }
 
-// Regional school data (Australia, Indonesia) names the state on every period.
-const regional = (c: Country, year: number) => yearData(c, year).school.some((p) => p.regions);
+const regional = regionalSchool;
 
 function describe(c: Country, view: View, year: number) {
   const data = yearData(c, year);
@@ -118,35 +117,6 @@ function terms(c: Country, view: View, year: number) {
   return c.calendarTerms(year);
 }
 
-// The numbers the hero leads with, the same ones the page's intro gives.
-function heroStats(c: Country, view: View, year: number): HeroStat[] {
-  const { publicHolidays, observances } = yearData(c, year);
-  const weekends = { value: longWeekends(c, year).length, label: 'Long weekends' };
-  if (view === 'public') {
-    const national = publicHolidays.filter(isNational).length;
-    return [
-      { value: national, label: 'Nationwide' },
-      ...(regionsOf(c, year).length > 0 ? [{ value: publicHolidays.length - national, label: 'Regional' }] : []),
-      weekends,
-    ];
-  }
-  if (view === 'school') {
-    const breaks = schoolBreaks(c, year);
-    if (regional(c, year)) {
-      return [{ value: new Set(breaks.flatMap((p) => p.regions ?? [])).size, label: c.regionNounPlural }];
-    }
-    return [
-      { value: breaks.length, label: 'School breaks' },
-      { value: breaks.reduce((n, p) => n + daysBetween(p.start, p.end), 0), label: 'Days off school' },
-    ];
-  }
-  return [
-    { value: publicHolidays.length, label: 'Public holidays' },
-    weekends,
-    { value: observances.length, label: 'Festivals' },
-  ];
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, view: segment } = await params;
   const system = resolveSystem(slug, segment);
@@ -155,7 +125,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const app = findApp(c.appId)!;
   const base = view === 'calendar' ? `${c.name} calendar ${year}` : `${c.name} ${view} holidays ${year}`;
   const path = holidayPath(c, view, year);
-  const locale = localizedHolidays.find((page) => page.country.code === c.code && page.view === view && page.year === year);
+  const translations = translationsOf(c, view, year);
   return {
     ...pageMetadata({
       title: title(c, view, year),
@@ -164,8 +134,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       image: `/og/${app.id}.jpg`,
       absoluteTitle: true,
     }),
-    ...(locale && {
-      alternates: { canonical: path, languages: { en: path, [locale.copy.language]: localizedHolidayPaths(locale).localized } },
+    ...(translations.length > 0 && {
+      alternates: {
+        canonical: path,
+        languages: Object.fromEntries([
+          ['en', path],
+          ...translations.map((t) => [t.copy.language, localizedHolidayPaths(t).localized]),
+        ]),
+      },
     }),
     keywords: [...new Set([
       base,
@@ -395,7 +371,6 @@ export default async function HolidayPage({ params }: Props) {
   const { country: c, view, year } = resolved;
   const app = findApp(c.appId)!;
   const path = holidayPath(c, view, year);
-  const locale = localizedHolidays.find((page) => page.country.code === c.code && page.view === view && page.year === year);
   const h1 =
     view === 'calendar'
       ? `${c.name} Calendar ${year}`
@@ -417,7 +392,7 @@ export default async function HolidayPage({ params }: Props) {
           terms={terms(c, view, year)}
           stats={heroStats(c, view, year)}
           promo={<AppPromo country={c} />}
-          languages={locale && <CalendarLanguages page={locale} current="english" />}
+          languages={<CalendarLanguages pages={translationsOf(c, view, year)} />}
         />
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">

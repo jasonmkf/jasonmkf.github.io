@@ -1,11 +1,31 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import CalendarLanguages from '@/components/CalendarLanguages';
-import { HolidayNav, MonthGrid } from '@/components/HolidayParts';
+import Footer from '@/components/Footer';
+import Navbar from '@/components/Navbar';
+import {
+  HeroPromo,
+  heroStats,
+  HolidayHero,
+  HolidayNav,
+  Legend,
+  LongWeekendList,
+  MonthGrid,
+  OtherCountries,
+  regionalSchool,
+} from '@/components/HolidayParts';
 import { findApp } from '@/data/apps';
-import { PROVISIONAL_FROM, longWeekends, toDate, yearData, type PublicHoliday, type SchoolPeriod } from '@/data/holidays';
-import { localizedHolidayPaths, localizedHolidayTitle, localizedHolidays, type LocalizedHoliday } from '@/data/localized-holidays';
+import { addDays, isNational, longWeekends, PROVISIONAL_FROM, toDate, yearData, type PublicHoliday, type SchoolPeriod } from '@/data/holidays';
+import {
+  fillYear,
+  localizedHolidayPaths,
+  localizedHolidayTitle,
+  localizedHolidays,
+  regionName,
+  titleYear,
+  translationsOf,
+  type LocalizedHoliday,
+} from '@/data/localized-holidays';
 import { pageMetadata } from '@/lib/seo';
 
 type Props = { params: Promise<{ slug: string; view: string; language: string }> };
@@ -35,151 +55,193 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .filter(Boolean).join(' ');
   return {
     ...pageMetadata({ title, description, path: localized, image: `/og/${page.country.appId}.jpg`, locale: page.copy.openGraph }),
-    alternates: { canonical: localized, languages: { en: english, [page.copy.language]: localized } },
+    alternates: {
+      canonical: localized,
+      languages: Object.fromEntries([
+        ['en', english],
+        ...translationsOf(page.country, page.view, page.year).map((t) => [t.copy.language, localizedHolidayPaths(t).localized]),
+      ]),
+    },
   };
 }
 
 function holidayName(page: LocalizedHoliday, holiday: PublicHoliday) {
-  if (page.country.code === 'sg') {
-    if (holiday.name === 'Chinese New Year · Day 2') return '农历新年初二';
-    return holiday.cn ?? holiday.local ?? holiday.name;
-  }
-  if (page.country.code === 'my' && holiday.name === 'Good Friday') return 'Jumaat Agung';
-  if (page.country.code === 'hk' && holiday.name === 'The first weekday after Christmas Day') return '聖誕節後第一個平日';
-  return holiday.local ?? holiday.name;
+  const own = page.copy.language.startsWith('zh-Hans') ? holiday.cn : holiday.local;
+  return page.copy.holidayNames?.[holiday.name] ?? own ?? holiday.name;
 }
 
 function periodName(page: LocalizedHoliday, period: SchoolPeriod) {
-  if (page.country.code === 'my') {
-    return page.country.breakName(period).match(/\(([^)]+)\)$/)?.[1] ?? page.copy.table[0];
-  }
-  if (page.country.code === 'sg') {
-    const month = Number(period.start.slice(5, 7));
-    const names: Record<number, string> = { 3: '三月学校假期', 5: '年中学校假期', 6: '年中学校假期', 9: '九月学校假期', 11: '年终学校假期' };
-    return names[month] ?? page.copy.table[0];
-  }
-  return page.copy.periodNames?.[period.key ?? ''] ?? page.copy.table[0];
+  return page.copy.breakName?.(period) ?? page.copy.periodNames?.[period.key ?? ''] ?? page.copy.table[0];
 }
 
 function DateLabel({ date, formatter }: { date: string; formatter: Intl.DateTimeFormat }) {
   return <time dateTime={date}>{formatter.format(toDate(date))}</time>;
 }
 
-function HolidayDates({ page }: { page: LocalizedHoliday }) {
-  const { country, year, view, copy } = page;
-  const { publicHolidays, school } = yearData(country, year);
-  const formatter = new Intl.DateTimeFormat(copy.language, { dateStyle: 'long', timeZone: 'UTC' });
-  const [holidayLabel, dateLabel, startLabel, endLabel, regionLabel] = copy.table;
-  const isSchool = view === 'school';
-  const hasRegions = isSchool ? school.some((period) => period.regions?.length) : publicHolidays.some((holiday) => holiday.states?.length || holiday.government);
-  const periods = school.filter((period) => period.kind === 'break' && period.end >= `${year}-01-01` && period.start <= `${year}-12-31`);
-  const firstTerm = country.code === 'kr'
-    ? school.find((period) => period.kind === 'term' && period.key === 'semester_1' && period.start.startsWith(String(year)))
-    : undefined;
+// The same section as the English page's, so the two pages line up part for part.
+function Section({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
-    <>
-      {isSchool && <p className="mb-4 text-gray-700">{copy.schoolNote}</p>}
-      {isSchool && firstTerm && (
-        <p className="mb-4 font-semibold text-gray-900">새 학년 시작일 · <DateLabel date={firstTerm.start} formatter={formatter} /></p>
-      )}
-      <div className="overflow-x-auto rounded-2xl bg-white ring-1 ring-gray-200">
-        <table className="w-full text-sm">
-          <thead className="bg-purple-100 text-gray-900">
-            <tr>
-              <th className="px-4 py-3 text-start" scope="col">{holidayLabel}</th>
-              <th className="px-4 py-3 text-start" scope="col">{isSchool ? startLabel : dateLabel}</th>
-              {isSchool && <th className="px-4 py-3 text-start" scope="col">{endLabel}</th>}
-              {hasRegions && <th className="px-4 py-3 text-start" scope="col">{regionLabel}</th>}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100">
-            {isSchool ? periods.map((period) => (
-              <tr key={JSON.stringify(period)}>
-                <th scope="row" className="px-4 py-3 text-start font-medium">{periodName(page, period)}</th>
-                <td className="px-4 py-3"><DateLabel date={period.start} formatter={formatter} /></td>
-                <td className="px-4 py-3"><DateLabel date={period.end} formatter={formatter} /></td>
-                {hasRegions && <td className="px-4 py-3">{period.regions?.join(', ') ?? '—'}</td>}
-              </tr>
-            )) : publicHolidays.map((holiday, index) => (
-              <tr key={`${holiday.date}-${index}`}>
-                <th scope="row" className="px-4 py-3 text-start font-medium">{holidayName(page, holiday)}</th>
-                <td className="px-4 py-3"><DateLabel date={holiday.date} formatter={formatter} /></td>
-                {hasRegions && <td className="px-4 py-3">{[holiday.states?.join(', '), holiday.government && copy.governmentOnly].filter(Boolean).join(' · ') || '—'}</td>}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {!isSchool && <LongWeekendDates page={page} formatter={formatter} />}
-    </>
-  );
-}
-
-function LongWeekendDates({ page, formatter }: { page: LocalizedHoliday; formatter: Intl.DateTimeFormat }) {
-  const weekends = longWeekends(page.country, page.year);
-  if (!weekends.length) return null;
-  return (
-    <section className="mt-8">
-      <h2 className="text-xl font-bold">{page.copy.longWeekends}</h2>
-      {page.copy.weekendNote && <p className="mt-2 text-gray-700">{page.copy.weekendNote}</p>}
-      <ul className="mt-3 space-y-2">
-        {weekends.map(({ start, end }) => (
-          <li key={start}><DateLabel date={start} formatter={formatter} /> – <DateLabel date={end} formatter={formatter} /></li>
-        ))}
-      </ul>
+    <section id={id} className="mt-12">
+      <h2 className="text-2xl font-bold tracking-tight text-gray-900">{title}</h2>
+      <div className="mt-5">{children}</div>
     </section>
   );
 }
 
+function HolidayDates({ page, formatter }: { page: LocalizedHoliday; formatter: Intl.DateTimeFormat }) {
+  const { country, year, view, copy } = page;
+  const { publicHolidays, school } = yearData(country, year);
+  const [holidayLabel, dateLabel, startLabel, endLabel, regionLabel] = copy.table;
+  const isSchool = view === 'school';
+  const hasRegions = isSchool ? school.some((period) => period.regions?.length) : publicHolidays.some((holiday) => holiday.states?.length || holiday.government);
+  const periods = school.filter((period) => period.kind === 'break' && period.end >= `${year}-01-01` && period.start <= `${year}-12-31`);
+  const firstTerm = copy.schoolStart && country.code === 'kr'
+    ? school.find((period) => period.kind === 'term' && period.key === 'semester_1' && period.start.startsWith(String(year)))
+    : undefined;
+  const th = 'px-4 py-3 font-semibold';
+  return (
+    <>
+      {isSchool && <p className="text-lg text-gray-700 leading-relaxed">{copy.schoolNote}</p>}
+      {isSchool && firstTerm && (
+        <p className="mt-3 font-semibold text-gray-900">{copy.schoolStart} · <DateLabel date={firstTerm.start} formatter={formatter} /></p>
+      )}
+      <Section title={localizedHolidayTitle(page)}>
+        <div className="overflow-x-auto rounded-2xl ring-1 ring-gray-200 bg-white">
+          <table className="w-full text-left">
+            <thead className="bg-purple-50 text-sm text-purple-900">
+              <tr>
+                <th className={`${th} whitespace-nowrap`} scope="col">{isSchool ? startLabel : dateLabel}</th>
+                {isSchool && <th className={`${th} whitespace-nowrap`} scope="col">{endLabel}</th>}
+                <th className={th} scope="col">{holidayLabel}</th>
+                {hasRegions && <th className={th} scope="col">{regionLabel}</th>}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {isSchool ? periods.map((period) => (
+                <tr key={JSON.stringify(period)} className="bg-emerald-50/50">
+                  <td className="px-4 py-3 whitespace-nowrap text-gray-800"><DateLabel date={period.start} formatter={formatter} /></td>
+                  <td className="px-4 py-3 whitespace-nowrap text-gray-800"><DateLabel date={period.end} formatter={formatter} /></td>
+                  <th scope="row" className="px-4 py-3 font-medium text-gray-900">{periodName(page, period)}</th>
+                  {hasRegions && <td className="px-4 py-3 text-sm text-gray-600">{period.regions?.map((r) => regionName(page, r)).join(', ') ?? '—'}</td>}
+                </tr>
+              )) : publicHolidays.map((holiday, index) => (
+                <tr key={`${holiday.date}-${index}`} className={isNational(holiday) ? '' : 'bg-amber-50/40'}>
+                  <td className="px-4 py-3 align-top whitespace-nowrap text-gray-900"><DateLabel date={holiday.date} formatter={formatter} /></td>
+                  <th scope="row" className="px-4 py-3 align-top font-medium text-gray-900">{holidayName(page, holiday)}</th>
+                  {hasRegions && <td className="px-4 py-3 align-top text-sm text-gray-600">{[holiday.states?.map((r) => regionName(page, r)).join(', '), holiday.government && copy.governmentOnly].filter(Boolean).join(' · ') || '—'}</td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Section>
+      {!isSchool && <LongWeekends page={page} formatter={formatter} />}
+    </>
+  );
+}
+
+function LongWeekends({ page, formatter }: { page: LocalizedHoliday; formatter: Intl.DateTimeFormat }) {
+  const weekends = longWeekends(page.country, page.year);
+  if (!weekends.length) return null;
+  // Long weekends name their holidays in English; the page shows them as its table does.
+  const names = new Map(yearData(page.country, page.year).publicHolidays.map((h) => [h.name, holidayName(page, h)]));
+  return (
+    <Section id="long-weekends" title={page.copy.longWeekends}>
+      {page.copy.weekendNote && <p className="mb-4 text-gray-600">{page.copy.weekendNote}</p>}
+      <LongWeekendList
+        weekends={weekends}
+        words={{
+          date: (date) => formatter.format(toDate(date)),
+          days: (n) => page.copy.daysOff.replace('{n}', String(n)),
+          holiday: (name) => names.get(name) ?? name,
+        }}
+      />
+    </Section>
+  );
+}
+
+function CalendarDates({ page, holidays }: { page: LocalizedHoliday; holidays: PublicHoliday[] }) {
+  const { country, year, copy } = page;
+  const schoolDays = new Set<string>();
+  if (!regionalSchool(country, year)) {
+    for (const p of yearData(country, year).school.filter((p) => p.kind === 'break')) {
+      for (let d = p.start; d <= p.end; d = addDays(d, 1)) schoolDays.add(d);
+    }
+  }
+  return (
+    <>
+      <Legend school={schoolDays.size > 0} labels={copy.legend} />
+      <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {Array.from({ length: 12 }, (_, i) => (
+          <MonthGrid key={i} year={year} month={i + 1} country={country} holidays={holidays} observances={[]} schoolDays={schoolDays} locale={copy.language} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+// The English page with its words translated: the same header, hero, sections and footer, so
+// switching language changes the words and nothing else.
 export default async function LocalizedHolidayPage({ params }: Props) {
   const page = await findPage(params);
   const { country, year, view, copy } = page;
   const { localized } = localizedHolidayPaths(page);
   const app = findApp(country.appId)!;
-  const holidays = yearData(country, year).publicHolidays.map((holiday) => ({ ...holiday, name: holidayName(page, holiday) }));
+  const holidays = yearData(country, year).publicHolidays.map((holiday) => ({
+    ...holiday,
+    name: holidayName(page, holiday),
+    states: holiday.states?.map((r) => regionName(page, r)),
+  }));
+  const formatter = new Intl.DateTimeFormat(copy.language, { dateStyle: 'long', timeZone: 'UTC' });
+  const h1 = localizedHolidayTitle(page);
+  const terms = { calendar: country.calendarTerms, public: country.publicTerms, school: country.schoolTerms }[view](year)
+    .filter((t) => copy.language.startsWith(t.lang));
 
   return (
-    <div lang={copy.language} className="min-h-screen text-gray-900">
-      <header className="bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-          <Link href="/" lang="en" className="font-bold text-purple-900">KF Production</Link>
-        </div>
-      </header>
-      <main>
-        <div className="bg-gradient-to-br from-purple-950 via-purple-900 to-indigo-900 text-white">
-          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-            <CalendarLanguages page={page} current="localized" />
-            <h1 className="mt-6 max-w-4xl text-3xl font-extrabold leading-tight sm:text-5xl">{localizedHolidayTitle(page)}</h1>
-            <p className="mt-5 text-lg font-semibold">{copy.download}</p>
-            <div className="mt-3 flex flex-wrap gap-3">
-              {app.url && <a href={app.url} className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-purple-950">Google Play</a>}
-              {app.appStoreUrl && <a href={app.appStoreUrl} className="rounded-full bg-purple-800 px-5 py-2.5 text-sm font-semibold text-white ring-1 ring-purple-400">App Store</a>}
-            </div>
-            {app.appStoreUrl && <p className="mt-3 max-w-xl text-sm text-purple-100">{copy.iphone}</p>}
+    <div className="min-h-screen flex flex-col">
+      <Navbar />
+      <main lang={copy.language} className="flex-grow">
+        <HolidayHero
+          crumbs={[
+            { name: 'Holidays', path: '/holidays/' },
+            { name: app.name, path: `/${app.id}/` },
+            { name: h1, path: localized },
+          ]}
+          h1={h1}
+          accent={titleYear(page)}
+          terms={terms}
+          stats={heroStats(country, view, year, copy.stats)}
+          promo={
+            <HeroPromo app={app} heading={copy.promo[0]} note={app.appStoreUrl ? copy.iphone : undefined} downloads={copy.downloads} free={copy.free}>
+              {copy.promo[1]}
+            </HeroPromo>
+          }
+          languages={<CalendarLanguages pages={translationsOf(country, view, year)} current={page} />}
+        />
+
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <HolidayNav country={country} current={localized} language={copy.slug} />
+          {year >= PROVISIONAL_FROM && (
+            <p className="mt-8 rounded-2xl bg-amber-50 ring-1 ring-amber-200 px-5 py-4 text-amber-900">{copy.provisional}</p>
+          )}
+          <div className="mt-10">
+            {view === 'calendar' ? <CalendarDates page={page} holidays={holidays} /> : <HolidayDates page={page} formatter={formatter} />}
+            {country.code === 'hk' && view === 'school' && (
+              <p className="mt-5"><a className="text-purple-700 underline" href="https://www.edb.gov.hk/tc/curriculum-development/resource-support/guidelines-sch-calendar/index.html">香港教育局：擬定校曆表指引</a></p>
+            )}
+            {country.code === 'hk' && view === 'public' && (
+              <p className="mt-5"><a className="text-purple-700 underline" href="https://www.1823.gov.hk/tc/hong-kong-public-holidays-ical">香港政府1823：公眾假期公布資訊</a></p>
+            )}
           </div>
-        </div>
-        <div className="mx-auto max-w-6xl px-4 py-9 sm:px-6">
-          <div className="mb-8">
-            <HolidayNav country={country} current={localized} localized />
-          </div>
-          {year >= PROVISIONAL_FROM && <p className="mb-6 rounded-xl bg-amber-50 p-4 text-amber-950 ring-1 ring-amber-200">{copy.provisional}</p>}
-          {view === 'calendar' ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 12 }, (_, i) => (
-                <MonthGrid key={i} year={year} month={i + 1} country={country} holidays={holidays} observances={[]} schoolDays={new Set()} locale={copy.language} />
-              ))}
-            </div>
-          ) : (
-            <HolidayDates page={page} />
-          )}
-          {country.code === 'hk' && view === 'school' && (
-            <p className="mt-5"><a className="text-purple-800 underline" href="https://www.edb.gov.hk/tc/curriculum-development/resource-support/guidelines-sch-calendar/index.html">香港教育局：擬定校曆表指引</a></p>
-          )}
-          {country.code === 'hk' && view === 'public' && (
-            <p className="mt-5"><a className="text-purple-800 underline" href="https://www.1823.gov.hk/tc/hong-kong-public-holidays-ical">香港政府1823：公眾假期公布資訊</a></p>
-          )}
+
+          <p className="mt-12 text-sm text-gray-500">{copy.disclaimer}</p>
+
+          <Section title={fillYear(copy.others, year)}>
+            <OtherCountries country={country} view={view} year={year} />
+          </Section>
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

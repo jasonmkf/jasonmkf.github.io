@@ -11,9 +11,13 @@ import {
   hasSchoolIn,
   holidayPath,
   isNational,
+  longWeekends,
+  regionsOf,
+  schoolBreaks,
   shortDate,
   toDate,
   viewsFor,
+  yearData,
   YEARS_BY_RELEVANCE,
   type Country,
   type HolidayView,
@@ -56,6 +60,59 @@ export interface HeroStat {
   label: string;
 }
 
+export interface StatLabels {
+  publicHolidays: string;
+  longWeekends: string;
+  festivals: string;
+  nationwide: string;
+  regional: string;
+  schoolBreaks: string;
+  daysOffSchool: string;
+  regions?: string; // the country's own word for its states or provinces if left out
+}
+
+const STATS: StatLabels = {
+  publicHolidays: 'Public holidays',
+  longWeekends: 'Long weekends',
+  festivals: 'Festivals',
+  nationwide: 'Nationwide',
+  regional: 'Regional',
+  schoolBreaks: 'School breaks',
+  daysOffSchool: 'Days off school',
+};
+
+// Regional school data (Australia, Indonesia) names the state on every period.
+export const regionalSchool = (c: Country, year: number) => yearData(c, year).school.some((p) => p.regions);
+
+// The numbers the hero leads with, the same ones the page's intro gives.
+export function heroStats(c: Country, view: View, year: number, labels: StatLabels = STATS): HeroStat[] {
+  const { publicHolidays, observances } = yearData(c, year);
+  const weekends = { value: longWeekends(c, year).length, label: labels.longWeekends };
+  if (view === 'public') {
+    const national = publicHolidays.filter(isNational).length;
+    return [
+      { value: national, label: labels.nationwide },
+      ...(regionsOf(c, year).length > 0 ? [{ value: publicHolidays.length - national, label: labels.regional }] : []),
+      weekends,
+    ];
+  }
+  if (view === 'school') {
+    const breaks = schoolBreaks(c, year);
+    if (regionalSchool(c, year)) {
+      return [{ value: new Set(breaks.flatMap((p) => p.regions ?? [])).size, label: labels.regions ?? c.regionNounPlural }];
+    }
+    return [
+      { value: breaks.length, label: labels.schoolBreaks },
+      { value: breaks.reduce((n, p) => n + daysBetween(p.start, p.end), 0), label: labels.daysOffSchool },
+    ];
+  }
+  return [
+    { value: publicHolidays.length, label: labels.publicHolidays },
+    weekends,
+    { value: observances.length, label: labels.festivals },
+  ];
+}
+
 // The top of the holiday and calendar pages: the title, its search terms and a few numbers, beside
 // the app download, which the pages exist to bring in.
 export function HolidayHero({
@@ -65,6 +122,7 @@ export function HolidayHero({
   stats,
   promo,
   languages,
+  accent,
 }: {
   crumbs: { name: string; path: string }[];
   h1: string;
@@ -72,9 +130,14 @@ export function HolidayHero({
   stats: HeroStat[];
   promo: React.ReactNode;
   languages?: React.ReactNode;
+  accent?: string; // the part of the title that gets the accent; the last word if left out
 }) {
-  // The last word of every title is the year, which gets the accent.
-  const split = h1.lastIndexOf(' ');
+  // The year gets the accent: the last word of the English titles, anywhere in the translated ones.
+  const at = accent ? h1.indexOf(accent) : -1;
+  const [before, accented, after] =
+    at >= 0
+      ? [h1.slice(0, at), accent!, h1.slice(at + accent!.length)]
+      : [h1.slice(0, h1.lastIndexOf(' ') + 1), h1.slice(h1.lastIndexOf(' ') + 1), ''];
   const shown = stats.filter((s) => s.value);
   return (
     <div className="relative overflow-hidden bg-gradient-to-br from-purple-950 via-purple-900 to-indigo-900">
@@ -92,10 +155,11 @@ export function HolidayHero({
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] items-center gap-10 lg:gap-14">
           <div className="text-center sm:text-left">
             <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-balance text-white sm:text-5xl lg:text-6xl">
-              {h1.slice(0, split)}{' '}
+              {before}
               <span className="bg-gradient-to-r from-fuchsia-300 to-amber-200 bg-clip-text text-transparent">
-                {h1.slice(split + 1)}
+                {accented}
               </span>
+              {after}
             </h1>
             <Terms terms={terms} />
             {shown.length > 0 && (
@@ -119,11 +183,12 @@ export function HolidayHero({
 }
 
 // Every holiday page of one country, by year: the links that tie them together.
-export function HolidayNav({ country, current, localized = false }: { country: Country; current?: string; localized?: boolean }) {
+// `language`: a translation's slug, to link that language's pages instead of the English ones.
+export function HolidayNav({ country, current, language }: { country: Country; current?: string; language?: string }) {
   const groups = YEARS_BY_RELEVANCE.map((year) => ({
     year,
-    links: localized
-      ? localizedHolidays.filter((page) => page.country === country && page.year === year).map((page) => ({
+    links: language
+      ? localizedHolidays.filter((page) => page.country === country && page.year === year && page.copy.slug === language).map((page) => ({
           path: localizedHolidayPaths(page).localized,
           label: `${page.copy.navigation[page.view]} ${year}`,
         }))
@@ -227,17 +292,25 @@ export function PublicHolidayTable({ holidays, country }: { holidays: PublicHoli
   );
 }
 
-export function LongWeekendList({ weekends }: { weekends: LongWeekend[] }) {
+// The words a translated page swaps in for the English ones.
+export interface WeekendWords {
+  date: (date: string) => string;
+  days: (n: number) => string;
+  holiday: (name: string) => string; // the English holiday name, translated
+}
+
+export function LongWeekendList({ weekends, words }: { weekends: LongWeekend[]; words?: WeekendWords }) {
+  const date = words?.date ?? shortDate;
   return (
     <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       {weekends.map((w) => (
         <li key={w.start} className="rounded-2xl bg-white ring-1 ring-gray-200 p-4">
           <p className="font-semibold text-gray-900">
-            <time dateTime={w.start}>{shortDate(w.start)}</time> –{' '}
-            <time dateTime={w.end}>{shortDate(w.end)}</time>
+            <time dateTime={w.start}>{date(w.start)}</time> –{' '}
+            <time dateTime={w.end}>{date(w.end)}</time>
           </p>
-          <p className="mt-1 text-sm text-purple-700 font-medium">{w.days} days off</p>
-          <p className="mt-1 text-sm text-gray-600">{w.holidays.join(', ')}</p>
+          <p className="mt-1 text-sm text-purple-700 font-medium">{words ? words.days(w.days) : `${w.days} days off`}</p>
+          <p className="mt-1 text-sm text-gray-600">{w.holidays.map(words?.holiday ?? ((h) => h)).join(', ')}</p>
         </li>
       ))}
     </ul>
@@ -434,12 +507,20 @@ export function MonthGrid({
   );
 }
 
-export function Legend({ school }: { school: boolean }) {
+const LEGEND: LegendLabels = [
+  'Public holiday, nationwide',
+  'Public holiday in some states or provinces',
+  'School holiday',
+  'Festival or observance, not a day off',
+];
+export type LegendLabels = [national: string, regional: string, school: string, observance: string];
+
+export function Legend({ school, labels = LEGEND }: { school: boolean; labels?: LegendLabels }) {
   const items = [
-    ['bg-red-600', 'Public holiday, nationwide'],
-    ['bg-amber-200', 'Public holiday in some states or provinces'],
-    ...(school ? [['bg-emerald-100', 'School holiday']] : []),
-    ['bg-gray-300', 'Festival or observance, not a day off'],
+    ['bg-red-600', labels[0]],
+    ['bg-amber-200', labels[1]],
+    ...(school ? [['bg-emerald-100', labels[2]]] : []),
+    ['bg-gray-300', labels[3]],
   ];
   return (
     <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-600">
@@ -460,16 +541,20 @@ export function HeroPromo({
   heading,
   note,
   children,
+  downloads = '{n} downloads',
+  free = 'Free',
 }: {
   app: App;
   heading: string;
   note?: string;
   children: React.ReactNode;
+  downloads?: string; // {n} is the count
+  free?: string;
 }) {
   const meta = [
     app.rating !== '-' && `${app.rating}★`,
-    app.downloads !== '-' && `${app.downloads} downloads`,
-    'Free',
+    app.downloads !== '-' && downloads.replace('{n}', app.downloads),
+    free,
   ].filter(Boolean);
   return (
     <div className="rounded-3xl bg-white/[0.07] p-6 ring-1 ring-white/15 shadow-2xl shadow-purple-950/50 backdrop-blur-sm sm:p-7">

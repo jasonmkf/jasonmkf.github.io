@@ -11,7 +11,7 @@ import {
 } from '@/data/holidays';
 import { pageMetadata } from '@/lib/seo';
 import { systemLabel, systemPath } from '@/components/CalendarSystemPage';
-import { localizedHolidayPaths, localizedHolidayTitle, localizedHolidays } from '@/data/localized-holidays';
+import { localizedHolidayPaths, localizedHolidayTitle, translationsOf } from '@/data/localized-holidays';
 
 const years = `${HOLIDAY_YEARS[0]}–${HOLIDAY_YEARS[HOLIDAY_YEARS.length - 1]}`;
 
@@ -54,7 +54,7 @@ export default function HolidaysPage() {
                   <h2 className="text-xl font-bold text-gray-900">{c.name}</h2>
                 </div>
                 {YEARS_BY_RELEVANCE.map((year) => {
-                  const localized = localizedHolidays.find((page) => page.country === c && page.year === year && page.view === 'calendar');
+                  const translations = translationsOf(c, 'calendar', year);
                   return (
                     <div key={year} className="mt-4 border-t border-gray-200 pt-3">
                       <h3 className="text-sm font-semibold text-gray-900">{year}</h3>
@@ -64,17 +64,19 @@ export default function HolidaysPage() {
                             <Link href={holidayPath(c, view, year)} className="inline-flex min-h-10 items-center text-purple-800 font-medium hover:underline">
                               {viewLabel(c, view, year)}
                             </Link>
-                            {view === 'calendar' && localized && (
-                              <Link
-                                href={localizedHolidayPaths(localized).localized}
-                                hrefLang={localized.copy.language}
-                                lang={localized.copy.language}
-                                aria-label={`${localized.copy.languageLabel} · ${localizedHolidayTitle(localized)}`}
-                                className="inline-flex min-h-11 items-center rounded-full border border-purple-200 bg-purple-50 px-3 text-sm font-semibold text-purple-900 hover:bg-purple-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700"
-                              >
-                                {localized.copy.languageLabel}
-                              </Link>
-                            )}
+                            {view === 'calendar' &&
+                              translations.map((localized) => (
+                                <Link
+                                  key={localized.copy.slug}
+                                  href={localizedHolidayPaths(localized).localized}
+                                  hrefLang={localized.copy.language}
+                                  lang={localized.copy.language}
+                                  aria-label={`${localized.copy.languageLabel} · ${localizedHolidayTitle(localized)}`}
+                                  className="inline-flex min-h-11 items-center rounded-full border border-purple-200 bg-purple-50 px-3 text-sm font-semibold text-purple-900 hover:bg-purple-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700"
+                                >
+                                  {localized.copy.languageLabel}
+                                </Link>
+                              ))}
                           </li>
                         ))}
                       </ul>

@@ -108,7 +108,7 @@ export default async function AppPage({ params }: Props) {
                   <span className="mr-1 text-sm font-medium text-purple-100">Web calendars</span>
                   {localCalendars.map((page) => (
                     <Link
-                      key={page.year}
+                      key={`${page.copy.slug}-${page.year}`}
                       href={localizedHolidayPaths(page).localized}
                       hrefLang={page.copy.language}
                       lang={page.copy.language}

@@ -1,8 +1,8 @@
 // Downloads each app's phone screenshots from its Google Play and App Store listings into
 // public/screenshots/<app>/, and lists them in src/data/screenshots.json for the app pages.
-// Apps not in the stores yet read their store screenshots from a local folder instead, and the
-// country calendars, whose iPhone version is Lunar Calendar & Holidays, take its App Store set
-// for their country.
+// Apps not in the stores yet read their store screenshots from a local folder instead, as do
+// the calendars, from their latest set in App Material (see SET). The country calendars, whose
+// iPhone version is Lunar Calendar & Holidays, take its iPhone set for their country.
 // Needs ImageMagick (`magick`). Run it again after a listing's screenshots change:
 //
 //   node scripts/fetch-screenshots.mjs [app-id ...]
@@ -30,32 +30,36 @@ function furtress(device, names) {
   return names.map((n) => join(material, 'Furtress/raw', device, `${n}.png`));
 }
 
-const LUNAR_IOS = 'https://apps.apple.com/us/app/lunar-calendar-holidays/id6806542405';
-// `lunar`: the folder in App Material/Lunar Calendar with the App Store set for the country.
+// The calendars' latest store screenshots: each app's folder in App Material has them in a
+// dated folder (`MY Calendar/20261128`), and Lunar Calendar's has one folder per locale under it
+// (`Lunar Calendar/20261128/en/iphone`). Change this when a newer set is made.
+const SET = '20261128';
+// `material`: the app's folder in App Material, whose dated set is its Android screenshots.
+// `lunar`: the locale folder in Lunar Calendar with the App Store set for the country.
 // Singapore and Hong Kong have no set of their own yet, so they borrow the closest: the
 // English (Malaysia) set and the Traditional Chinese (Taiwan) set.
 const APPS = [
-  { id: 'malaysia-calendar', play: 'org.jm.malaysiahorsecalendar', lunar: 'en' },
-  { id: 'singapore-calendar', play: 'org.kf.singaporehorsecalendar', lunar: 'en' },
-  { id: 'kalendar-hijrah', play: 'org.jm.kalendarhijrahmalaysia', lunar: 'ms' },
+  { id: 'malaysia-calendar', play: 'org.jm.malaysiahorsecalendar', material: 'MY Calendar', lunar: 'en' },
+  { id: 'singapore-calendar', play: 'org.kf.singaporehorsecalendar', material: 'SG Calendar', lunar: 'en' },
+  { id: 'kalendar-hijrah', play: 'org.jm.kalendarhijrahmalaysia', material: 'MY Hijrah Calendar', lunar: 'ms' },
   {
     id: 'housing-loan-calculator',
     play: 'com.houseloancalculator',
     appStore: 'https://apps.apple.com/my/app/housing-loan-calculator-my/id6806969416',
   },
-  { id: 'thailand-calendar', play: 'org.kf.thaicalendar', lunar: 'th' },
-  { id: 'vietnamese-calendar', play: 'org.kf.vietnamesecalendar', lunar: 'vn' },
-  { id: 'hong-kong-calendar', play: 'org.kf.hongkongcalendar', lunar: 'cn-traditional' },
-  { id: 'taiwan-calendar', play: 'org.kf.taiwancalendar', lunar: 'cn-traditional' },
-  { id: 'south-korea-calendar', play: 'org.kf.southkoreacalendar', lunar: 'kr' },
-  { id: 'indonesia-calendar', play: 'org.kf.indonesiacalendar', lunar: 'id' },
-  { id: 'australia-calendar', play: 'org.kf.australiacalendar', lunar: 'en-au' },
+  { id: 'thailand-calendar', play: 'org.kf.thaicalendar', material: 'TH Calendar', lunar: 'th' },
+  { id: 'vietnamese-calendar', play: 'org.kf.vietnamesecalendar', material: 'VN Calendar', lunar: 'vn' },
+  { id: 'hong-kong-calendar', play: 'org.kf.hongkongcalendar', material: 'HK Calendar', lunar: 'cn-traditional' },
+  { id: 'taiwan-calendar', play: 'org.kf.taiwancalendar', material: 'TW Calendar', lunar: 'cn-traditional' },
+  { id: 'south-korea-calendar', play: 'org.kf.southkoreacalendar', material: 'KR Calendar', lunar: 'kr' },
+  { id: 'indonesia-calendar', play: 'org.kf.indonesiacalendar', material: 'ID Calendar', lunar: 'id' },
+  { id: 'australia-calendar', play: 'org.kf.australiacalendar', material: 'AU Calendar', lunar: 'en-au' },
   {
     id: 'car-loan-calculator',
     play: 'org.kf.carloancalculatormalaysia',
     appStore: 'https://apps.apple.com/my/app/car-loan-calculator-my/id6806989718',
   },
-  { id: 'lunar-calendar', appStore: LUNAR_IOS },
+  { id: 'lunar-calendar', lunar: 'en' },
   {
     id: 'shelfbell',
     local: { android: join(material, 'Shelfbell/android'), ios: join(material, 'Shelfbell/ios') },
@@ -117,7 +121,7 @@ function localShots(dir) {
 // A country's Lunar Calendar set with the home screen first, as the app page's hero shows the
 // first one, and the country picker, the set's first, after it.
 function lunarShots(locale) {
-  const shots = localShots(join(material, 'Lunar Calendar', locale));
+  const shots = localShots(join(material, 'Lunar Calendar', SET, locale, 'iphone'));
   const picker = shots.filter((f) => f.includes('settings-countries'));
   const rest = shots.filter((f) => !picker.includes(f));
   return [...rest.slice(0, 1), ...picker, ...rest.slice(1)];
@@ -214,7 +218,11 @@ for (const app of APPS.filter((a) => only.length === 0 || only.includes(a.id))) 
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   const sources = {
-    android: app.play ? await playShots(app.play) : localShots(app.local?.android ?? ''),
+    android: app.material
+      ? localShots(join(material, app.material, SET))
+      : app.play
+        ? await playShots(app.play)
+        : localShots(app.local?.android ?? ''),
     ios: app.appStore
       ? await appStoreShots(app.appStore)
       : app.lunar

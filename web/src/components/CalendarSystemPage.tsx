@@ -482,9 +482,9 @@ function Promo({ system }: { system: System }) {
     <HeroPromo
       app={app}
       heading="The lunar date on every day, on your phone"
-      note="On Android, our country calendars show the lunar date too."
+      note="On Android, our regional calendars show the lunar date too."
     >
-      The lunar date, festivals and a Chinese almanac, with your country&apos;s holidays.
+      The lunar date, festivals and a Chinese almanac, with your region&apos;s holidays.
     </HeroPromo>
   ) : (
     <HeroPromo
@@ -544,7 +544,7 @@ export function SystemPage({ system, year }: { system: System; year: number }) {
           <div className="mt-10">
             {system === 'lunar' ? <LunarView year={year} /> : <HijriView year={year} />}
           </div>
-          <Section title={`${year} public holidays by country`}>
+          <Section title={`${year} public holidays by region`}>
             <ul className="flex flex-wrap gap-2">
               {(system === 'hijri' ? countries.filter((c) => c.code === 'my' || c.code === 'id' || c.code === 'sg') : countries).map((c) => (
                 <li key={c.code}>

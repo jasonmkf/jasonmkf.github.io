@@ -12,7 +12,7 @@ const stats = [
   { value: '600K+', label: 'Downloads' },
   { value: `${averageRating.toFixed(1)}★`, label: 'Average rating' },
   { value: String(published.length), label: 'Apps published' },
-  { value: String(new Set(apps.flatMap((a) => a.countries)).size), label: 'Countries' },
+  { value: String(new Set(apps.flatMap((a) => a.countries)).size), label: 'Regions' },
 ];
 
 export default function Hero() {
@@ -54,7 +54,7 @@ export default function Hero() {
           </p>
 
           <h1 className="mt-5 text-lg font-normal leading-relaxed text-gray-600 sm:text-xl max-w-xl mx-auto lg:mx-0">
-            Holiday calendars for nine countries across Asia and Australia, loan calculators for
+            Holiday calendars for nine regions across Asia and Australia, loan calculators for
             Malaysia, everyday tools and casual games, built around local holidays, languages and traditions.
           </h1>
 

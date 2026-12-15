@@ -588,7 +588,7 @@ export const allApps: App[] = [
     seo: {
       title: 'Lunar Calendar & Holidays: Chinese Lunar Calendar (农历) for iPhone',
       description:
-        'Chinese lunar calendar (农历) with the lunar date every day, Tong Shing almanac, and public and school holidays for nine countries in Asia and Australia. Free on iPhone.',
+        'Chinese lunar calendar (农历) with the lunar date every day, Tong Shing almanac, and public and school holidays for nine regions in Asia and Australia. Free on iPhone.',
       keywords: [
         'Chinese lunar calendar', 'lunar calendar app', 'Chinese calendar', '农历', '阴历',
         '万年历', '通胜', '黄历', 'lunar calendar iPhone', 'Tong Shing', 'Chinese almanac',
@@ -596,7 +596,7 @@ export const allApps: App[] = [
     },
     name: 'Lunar Calendar & Holidays',
     description:
-      'One calendar for nine countries — pick yours and get every public holiday, school break, and long weekend worth booking leave for, with the lunar date daily and a Chinese almanac. No sign-up.',
+      'One calendar for nine regions — pick yours and get every public holiday, school break, and long weekend worth booking leave for, with the lunar date daily and a Chinese almanac. No sign-up.',
     icon: '/app-icons/lunar-calendar.webp',
     appStoreUrl: LUNAR_APP_STORE,
     rating: '5.0',
@@ -604,15 +604,15 @@ export const allApps: App[] = [
     reviews: '1',
     countries: ['my', 'sg', 'id', 'th', 'vn', 'hk', 'tw', 'kr', 'au'],
     category: 'Calendar',
-    tagline: 'Holidays and lunar dates for nine countries.',
+    tagline: 'Holidays and lunar dates for nine regions.',
     platforms: 'iPhone',
     intro:
-      'Lunar Calendar & Holidays is one calendar for nine countries: Malaysia, Singapore, ' +
+      'Lunar Calendar & Holidays is one calendar for nine regions: Malaysia, Singapore, ' +
       'Indonesia, Thailand, Vietnam, Hong Kong, Taiwan, South Korea and Australia. Pick your ' +
-      'country to see its public holidays, school breaks and long weekends, with the lunar date on ' +
+      'region to see its public holidays, school breaks and long weekends, with the lunar date on ' +
       'every day.',
     features: [
-      'Nine countries in one app, chosen in Settings',
+      'Nine regions in one app, chosen in Settings',
       'Public holidays, with a state or province filter for Malaysia, Indonesia and Australia',
       'School holidays and a long weekend planner',
       'The Chinese lunar date every day, plus Hijri, Tamil, Javanese, Thai, Vietnamese and Korean dates where they apply',
@@ -626,7 +626,7 @@ export const allApps: App[] = [
     languages:
       'English, Bahasa Indonesia, Bahasa Melayu, Burmese, Korean, Thai, Vietnamese, Simplified Chinese and Traditional Chinese.',
     privacy:
-      'No account and no sign-up. Location is asked for once, only to choose your country, and ' +
+      'No account and no sign-up. Location is asked for once, only to choose your region, and ' +
       'calendar access is optional. The app shows ads from Google AdMob and never asks to track you.',
     note: CAL_NOTE,
     policy: { kind: 'lunar' },

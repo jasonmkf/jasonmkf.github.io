@@ -96,20 +96,20 @@ function LunarPolicy({ app }: { app: App }) {
       <h2>What stays on your device</h2>
       <p>
         The holiday data is built into the app and the calendar is worked out on your iPhone. Your
-        settings, such as country, language and weekend days, are stored only in the app&apos;s own
+        settings, such as region, language and weekend days, are stored only in the app&apos;s own
         storage. We cannot see them.
       </p>
 
       <h2>Location (asked once)</h2>
       <p>
         When you first open the app, it asks once for your approximate location, only to choose
-        which country to show. iOS turns the location into a country with Apple&apos;s location
+        which region to show. iOS turns the location into a region with Apple&apos;s location
         service, which sends the approximate position to Apple. See Apple&apos;s privacy policy:{' '}
         <Ext href="https://www.apple.com/legal/privacy/" />
       </p>
       <p>
-        The app keeps only the country, not the location, and does not ask again. If you decline,
-        choose your country in Settings.
+        The app keeps only the region, not the location, and does not ask again. If you decline,
+        choose your region in Settings.
       </p>
 
       <h2>Your calendar (optional)</h2>

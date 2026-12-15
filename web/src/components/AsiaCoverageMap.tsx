@@ -45,7 +45,7 @@ export default function AsiaCoverageMap() {
           <svg
             viewBox="564 356 194 212"
             role="img"
-            aria-label="Map of Asia highlighting the countries where KF Production apps are available"
+            aria-label="Map of Asia highlighting the regions where KF Production apps are available"
             className="w-full h-auto"
           >
             {asiaCountries.map((c) => {

@@ -8,7 +8,7 @@ export const APP_STORE_DEVELOPER = 'https://apps.apple.com/us/developer/kek-fu-m
 // Under about 155 characters, which is what Google shows of it.
 export const SITE_DESCRIPTION =
   'Free Android and iPhone apps: holiday calendars for Malaysia, Singapore and seven more ' +
-  'countries, Malaysian loan calculators, and casual games.';
+  'regions, Malaysian loan calculators, and casual games.';
 
 const ORG_ID = `${SITE}/#organization`;
 

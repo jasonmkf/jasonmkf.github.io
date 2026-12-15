@@ -68,7 +68,7 @@ const locales: Partial<Record<string, LocaleCopy>> = {
     promo: ['Semua cuti Malaysia dalam telefon anda', 'Cuti umum, cuti sekolah dan hujung minggu panjang, dengan kalendar lunar dan widget skrin utama. Boleh digunakan tanpa internet dan tanpa pendaftaran.'],
     downloads: '{n} muat turun', free: 'Percuma', daysOff: 'Cuti {n} hari',
     disclaimer: 'Ini bukan laman web kerajaan. Tarikh mengikut pengumuman rasmi yang telah dibuat; pihak berkuasa masih boleh menambah atau mengubah cuti, jadi semak sumber rasmi untuk urusan penting.',
-    others: 'Cuti {year} di negara lain',
+    others: 'Cuti {year} di wilayah lain',
   },
   sg: {
     slug: 'zh-sg', language: 'zh-Hans-SG', openGraph: 'zh_SG', languageLabel: '简体中文',
@@ -89,7 +89,7 @@ const locales: Partial<Record<string, LocaleCopy>> = {
     promo: ['新加坡所有假期，尽在手机', '公共假期、学校假期和长周末，还有农历和主屏幕小部件。无需联网，无需注册。'],
     downloads: '{n} 次下载', free: '免费', daysOff: '连休 {n} 天',
     disclaimer: '本网站并非政府网站。日期以已公布的官方信息为准；政府仍可能增加或调整假期，重要事项请查阅官方来源。',
-    others: '{year}年其他国家的假期',
+    others: '{year}年其他地区的假期',
   },
   id: {
     slug: 'id', language: 'id-ID', openGraph: 'id_ID', languageLabel: 'Bahasa Indonesia',
@@ -109,7 +109,7 @@ const locales: Partial<Record<string, LocaleCopy>> = {
     promo: ['Semua hari libur Indonesia di ponsel Anda', 'Libur nasional, libur sekolah, dan akhir pekan panjang, lengkap dengan kalender Imlek dan widget layar utama. Bisa dipakai offline, tanpa daftar akun.'],
     downloads: '{n} unduhan', free: 'Gratis', daysOff: 'Libur {n} hari',
     disclaimer: 'Ini bukan situs web pemerintah. Tanggal mengikuti pengumuman resmi yang sudah ada; pemerintah masih dapat menambah atau menggeser hari libur, jadi periksa sumber resmi untuk hal penting.',
-    others: 'Hari libur {year} di negara lain',
+    others: 'Hari libur {year} di wilayah lain',
   },
   th: {
     slug: 'th', language: 'th-TH', openGraph: 'th_TH', languageLabel: 'ภาษาไทย',
@@ -129,7 +129,7 @@ const locales: Partial<Record<string, LocaleCopy>> = {
     promo: ['วันหยุดทุกวันของไทยในมือถือคุณ', 'วันหยุดราชการ วันปิดเทอม และวันหยุดยาว พร้อมปฏิทินจันทรคติและวิดเจ็ตหน้าจอหลัก ใช้งานแบบออฟไลน์ได้ ไม่ต้องสมัครสมาชิก'],
     downloads: 'ดาวน์โหลด {n} ครั้ง', free: 'ฟรี', daysOff: 'หยุด {n} วัน',
     disclaimer: 'เว็บไซต์นี้ไม่ใช่เว็บไซต์ของรัฐบาล วันที่อ้างอิงตามประกาศทางการที่มีอยู่ หน่วยงานรัฐอาจเพิ่มหรือเลื่อนวันหยุดได้ โปรดตรวจสอบจากแหล่งทางการสำหรับเรื่องสำคัญ',
-    others: 'วันหยุดปี {buddhist} ในประเทศอื่น',
+    others: 'วันหยุดปี {buddhist} ในภูมิภาคอื่น',
   },
   vn: {
     slug: 'vi', language: 'vi-VN', openGraph: 'vi_VN', languageLabel: 'Tiếng Việt',
@@ -189,7 +189,7 @@ const locales: Partial<Record<string, LocaleCopy>> = {
     promo: ['台灣所有假日，都在你的手機', '國定假日、學校寒暑假與連假，還有農曆與主畫面小工具。離線可用，不必註冊。'],
     downloads: '{n} 次下載', free: '免費', daysOff: '連假 {n} 天',
     disclaimer: '本網站並非政府網站。日期依已公布的官方資訊；主管機關仍可能增加或調整假日，重要事項請查閱官方來源。',
-    others: '{year}年其他國家的假日',
+    others: '{year}年其他地區的假日',
   },
   kr: {
     slug: 'ko', language: 'ko', openGraph: 'ko_KR', languageLabel: '한국어',
@@ -210,7 +210,7 @@ const locales: Partial<Record<string, LocaleCopy>> = {
     promo: ['한국의 모든 휴일을 휴대폰에서', '공휴일, 학교 방학, 연휴를 음력 달력, 홈 화면 위젯과 함께 확인하세요. 오프라인에서도 쓸 수 있고 가입이 필요 없습니다.'],
     downloads: '다운로드 {n}회', free: '무료', daysOff: '{n}일 연휴',
     disclaimer: '정부 웹사이트가 아닙니다. 날짜는 발표된 공식 정보를 따르지만 휴일이 추가되거나 변경될 수 있으니 중요한 일정은 공식 자료를 확인하세요.',
-    others: '{year}년 다른 나라의 공휴일',
+    others: '{year}년 다른 지역의 공휴일',
   },
 };
 
@@ -236,7 +236,7 @@ const malaysiaChinese: LocaleCopy = {
   promo: ['马来西亚所有假期，尽在手机', '公共假期、学校假期和长周末，还有农历和主屏幕小部件。无需联网，无需注册。'],
   downloads: '{n} 次下载', free: '免费', daysOff: '连休 {n} 天',
   disclaimer: '本网站并非政府网站。日期以已公布的官方信息为准；政府仍可能增加或调整假期，重要事项请查阅官方来源。',
-  others: '{year}年其他国家的假期',
+  others: '{year}年其他地区的假期',
   regionNames: {
     Johor: '柔佛', Kedah: '吉打', Kelantan: '吉兰丹', 'Kuala Lumpur': '吉隆坡', Labuan: '纳闽', Melaka: '马六甲',
     'Negeri Sembilan': '森美兰', Pahang: '彭亨', Penang: '槟城', Perak: '霹雳', Perlis: '玻璃市', Putrajaya: '布城',
@@ -278,7 +278,7 @@ function simplifiedChinese(c: {
     promo: [`${c.name}所有假期，尽在手机`, '公共假期、学校假期和长周末，还有农历和主屏幕小部件。无需联网，无需注册。'],
     downloads: '{n} 次下载', free: '免费', daysOff: '连休 {n} 天',
     disclaimer: '本网站并非政府网站。日期以已公布的官方信息为准；政府仍可能增加或调整假期，重要事项请查阅官方来源。',
-    others: '{year}年其他国家的假期',
+    others: '{year}年其他地区的假期',
     regionNames: c.regionNames,
   };
 }
@@ -311,7 +311,7 @@ const moreLocales: Partial<Record<string, LocaleCopy[]>> = {
     promo: ['Semua cuti Singapura dalam telefon anda', 'Cuti umum, cuti sekolah dan hujung minggu panjang, dengan kalendar lunar dan widget skrin utama. Boleh digunakan tanpa internet dan tanpa pendaftaran.'],
     downloads: '{n} muat turun', free: 'Percuma', daysOff: 'Cuti {n} hari',
     disclaimer: 'Ini bukan laman web kerajaan. Tarikh mengikut pengumuman rasmi yang telah dibuat; pihak berkuasa masih boleh menambah atau mengubah cuti, jadi semak sumber rasmi untuk urusan penting.',
-    others: 'Cuti {year} di negara lain',
+    others: 'Cuti {year} di wilayah lain',
   }],
   id: [simplifiedChinese({
     slug: 'zh-id', language: 'zh-Hans-ID', name: '印尼', region: '省份',

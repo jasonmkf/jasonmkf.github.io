@@ -445,7 +445,7 @@ export default async function HolidayPage({ params }: Props) {
             important.
           </p>
 
-          <Section title={`${year} holidays in other countries`}>
+          <Section title={`${year} holidays in other regions`}>
             <OtherCountries country={c} view={view} year={year} />
           </Section>
         </div>
